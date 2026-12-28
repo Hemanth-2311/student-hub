@@ -131,7 +131,6 @@ export function TabPillGlide<T extends string>({
   className?: string;
 }) {
   const activeIdx = Math.max(0, options.findIndex((o) => o.id === value));
-  const widthPct = 100 / Math.max(1, options.length);
   return (
     <div
       role="tablist"
@@ -142,8 +141,8 @@ export function TabPillGlide<T extends string>({
         aria-hidden="true"
         className="absolute top-1 bottom-1 left-1 rounded-lg eh-accent-bg transition-transform duration-200 ease-out"
         style={{
-          width: `calc(${widthPct}% - 4px)`,
-          transform: `translateX(calc(${activeIdx * 100}% + ${activeIdx * 2}px))`,
+          width: `calc((100% - 8px) / ${Math.max(1, options.length)})`,
+          transform: `translateX(${activeIdx * 100}%)`,
         }}
       />
       {options.map((o) => {

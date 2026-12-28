@@ -710,7 +710,6 @@ export const createDefaultState = (): AppState => {
       weekDots: [todayISO()],
       focusMinutesToday: 0,
     },
-    coursesFinished: 0,
     savedOffers: ['gh-pack'],
     savedNews: ['ai-1'],
     readNews: [],

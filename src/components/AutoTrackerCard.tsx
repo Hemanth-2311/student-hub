@@ -39,7 +39,7 @@ export const AutoTrackerCard: React.FC<{
             type="checkbox"
             checked={state.autoTrackTasks}
             onChange={onToggleAutoTasks}
-            className="accent-[#00E59B]"
+            className="accent-[var(--eh-accent)]"
           />
           <span className="eh-muted">Auto-complete matching tasks</span>
         </label>

@@ -193,7 +193,7 @@ export const StoryModal: React.FC<Props> = ({
               onLogActivity={onLogActivity}
             />
           )}
-          {story === 'resources' && <ResourcesBody />}
+          {story === 'resources' && <ResourcesBody onLogActivity={onLogActivity} />}
           {story === 'events' && <EventsBody />}
           {story === 'roadmaps' && <RoadmapsBody state={state} />}
           {story === 'projects' && (
@@ -590,7 +590,7 @@ const ResumeBody: React.FC<{
 };
 
 /* ---------- Resources (linked, never hosted) ---------- */
-const ResourcesBody: React.FC = () => {
+const ResourcesBody: React.FC<{ onLogActivity: Props['onLogActivity'] }> = ({ onLogActivity }) => {
   const subjects = ['All', ...Array.from(new Set(RESOURCE_LINKS.map((r) => r.subject)))];
   const [sub, setSub] = useState('All');
   const rows = sub === 'All' ? RESOURCE_LINKS : RESOURCE_LINKS.filter((r) => r.subject === sub);
@@ -619,6 +619,16 @@ const ResourcesBody: React.FC = () => {
             href={safeExternalUrl(r.url) || '#'}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() =>
+              onLogActivity(
+                {
+                  category: 'study',
+                  label: `Opened resource: ${r.title}`,
+                  detail: `${r.source} · ${r.type}`,
+                },
+                { silent: true }
+              )
+            }
             className="flex items-center justify-between gap-3 p-4 rounded-2xl eh-surface-2 hover:border-[var(--eh-accent)]/50 transition-colors"
           >
             <div className="min-w-0">
@@ -922,6 +932,16 @@ const CareerToolkitBody: React.FC<{
               href={safeExternalUrl(c.url) || '#'}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() =>
+                onLogActivity(
+                  {
+                    category: 'study',
+                    label: `Opened course: ${c.title}`,
+                    detail: `${c.platform} · ${c.goal}`,
+                  },
+                  { silent: true }
+                )
+              }
               className="flex items-center justify-between gap-3 p-4 rounded-2xl eh-surface-2 hover:border-[var(--eh-accent)]/50"
             >
               <div>

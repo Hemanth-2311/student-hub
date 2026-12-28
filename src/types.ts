@@ -92,7 +92,6 @@ export interface AppState {
     weekDots: string[]; // array of YYYY-MM-DD completed
     focusMinutesToday: number;
   };
-  coursesFinished: number;
   savedOffers: string[];
   savedNews: string[];
   readNews: string[];

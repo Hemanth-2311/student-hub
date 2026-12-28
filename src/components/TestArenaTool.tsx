@@ -108,7 +108,7 @@ export const TestArenaTool: React.FC<{
               type="checkbox"
               checked={timed}
               onChange={(e) => setTimed(e.target.checked)}
-              className="accent-[#00E59B]"
+              className="accent-[var(--eh-accent)]"
             />
             <span>Countdown timer</span>
           </label>

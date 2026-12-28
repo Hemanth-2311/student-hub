@@ -167,12 +167,32 @@
 
 /* Print clean one-page resume */
 @media print {
-  body {
+  html, body {
     background: #FFFFFF !important;
     color: #000000 !important;
+    overflow: visible !important;
+    height: auto !important;
   }
   .eh-no-print {
     display: none !important;
+  }
+  [role="dialog"],
+  [role="dialog"] > div,
+  [role="dialog"] > div > div {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: #FFFFFF !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
   }
   .eh-print-area {
     display: block !important;
