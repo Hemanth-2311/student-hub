@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, CheckCircle2, Clock, RotateCcw, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Clock, ExternalLink, RotateCcw, XCircle } from 'lucide-react';
 import type { AutoTrackOptions } from '../lib/autoTrack';
-import { TEST_CATALOG, todayISO, uid, type QuizDefinition, type TestTrack } from '../lib/data';
+import { getResourcesForSubject, TEST_CATALOG, todayISO, uid, type QuizDefinition, type TestTrack } from '../lib/data';
+import { safeExternalUrl } from '../lib/supabase';
 import type { AppState } from '../types';
 import { ProgressActionButton, TabPillGlide } from './Interactions';
 
@@ -11,7 +12,7 @@ export const TestArenaTool: React.FC<{
   state: AppState;
   initialQuizId?: string;
   onUpdate: (fn: (prev: AppState) => AppState) => void;
-  onLogActivity: (opts: AutoTrackOptions) => void;
+  onLogActivity: (opts: AutoTrackOptions, extra?: { silent?: boolean }) => void;
 }> = ({ state, initialQuizId, onUpdate, onLogActivity }) => {
   const initialQuiz = initialQuizId ? TEST_CATALOG.find((q) => q.id === initialQuizId) || null : null;
   const [track, setTrack] = useState<TestTrack>(initialQuiz?.track || 'Aptitude & Reasoning');
@@ -238,6 +239,40 @@ export const TestArenaTool: React.FC<{
               </div>
             );
           })}
+        </div>
+
+        {/* Free Study Resources for Reviewing This Test */}
+        <div className="p-4 rounded-2xl eh-surface-2 space-y-2">
+          <p className="text-xs font-semibold">Revise this topic for free</p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {getResourcesForSubject(`${activeQuiz.tag} ${activeQuiz.title}`, state.branch)
+              .resources.slice(0, 3)
+              .map((res) => (
+                <a
+                  key={res.title}
+                  href={safeExternalUrl(res.url) || '#'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    onLogActivity(
+                      {
+                        category: 'study',
+                        label: `Revised after test: ${res.title}`,
+                        detail: activeQuiz.tag,
+                      },
+                      { silent: true }
+                    )
+                  }
+                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl eh-surface border eh-border hover:border-[var(--eh-accent)]/50 text-xs"
+                >
+                  <div className="min-w-0">
+                    <p className="font-medium truncate">{res.source}</p>
+                    <p className="text-[11px] eh-muted truncate">{res.type}</p>
+                  </div>
+                  <ExternalLink size={12} className="eh-muted shrink-0" />
+                </a>
+              ))}
+          </div>
         </div>
       </div>
     );

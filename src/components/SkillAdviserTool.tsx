@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, CheckSquare, Square } from 'lucide-react';
+import { ArrowRight, CheckSquare, ExternalLink, Square } from 'lucide-react';
 import type { AutoTrackOptions } from '../lib/autoTrack';
-import { COMPANY_ADVISER, ROLE_ADVISER } from '../lib/data';
+import { COMPANY_ADVISER, getResourcesForSubject, ROLE_ADVISER } from '../lib/data';
+import { safeExternalUrl } from '../lib/supabase';
 import type { AppState } from '../types';
 import { MagneticButton, TabPillGlide } from './Interactions';
 
@@ -10,7 +11,7 @@ export const SkillAdviserTool: React.FC<{
   initialMode?: 'role' | 'company';
   initialId?: string;
   onUpdate: (fn: (prev: AppState) => AppState) => void;
-  onLogActivity: (opts: AutoTrackOptions) => void;
+  onLogActivity: (opts: AutoTrackOptions, extra?: { silent?: boolean }) => void;
   onOpenQuiz: (quizId: string) => void;
 }> = ({ state, initialMode = 'role', initialId, onUpdate, onLogActivity, onOpenQuiz }) => {
   const [mode, setMode] = useState<'role' | 'company'>(initialMode);
@@ -45,6 +46,8 @@ export const SkillAdviserTool: React.FC<{
 
   const missingCore = profile.coreSkills.filter((s) => !checked.includes(s));
   const missingBonus = profile.bonusSkills.filter((s) => !checked.includes(s));
+  const studyQuery = missingCore.slice(0, 2).join(' ') || profile.name;
+  const studyResources = getResourcesForSubject(studyQuery, state.branch).resources.slice(0, 3);
 
   const toggleSkill = (skill: string) => {
     const turningOn = !checked.includes(skill);
@@ -179,25 +182,58 @@ export const SkillAdviserTool: React.FC<{
         </div>
       </div>
 
-      {/* Study Next Plan + Jump to Matching Test */}
-      <div className="p-4 rounded-2xl eh-surface-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="space-y-1 min-w-0">
-          <p className="text-xs font-semibold">Study Next Priority</p>
-          <p className="text-xs eh-muted leading-relaxed">
-            {missingCore.length > 0
-              ? `Focus first on: ${missingCore.slice(0, 3).join(', ')}${missingCore.length > 3 ? ` (+${missingCore.length - 3} more)` : ''}.`
-              : missingBonus.length > 0
-              ? `Core complete! Level up with: ${missingBonus.slice(0, 2).join(', ')}.`
-              : 'All tracked skills checked! Run a timed mock test to lock speed.'}
-          </p>
+      {/* Study Next Plan + Free Study Links + Jump to Matching Test */}
+      <div className="p-4 rounded-2xl eh-surface-2 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1 min-w-0">
+            <p className="text-xs font-semibold">Study Next Priority</p>
+            <p className="text-xs eh-muted leading-relaxed">
+              {missingCore.length > 0
+                ? `Focus first on: ${missingCore.slice(0, 3).join(', ')}${missingCore.length > 3 ? ` (+${missingCore.length - 3} more)` : ''}.`
+                : missingBonus.length > 0
+                ? `Core complete! Level up with: ${missingBonus.slice(0, 2).join(', ')}.`
+                : 'All tracked skills checked! Run a timed mock test to lock speed.'}
+            </p>
+          </div>
+          <MagneticButton
+            type="button"
+            onClick={() => onOpenQuiz(profile.recommendedQuizId)}
+            className="min-h-[40px] px-4 rounded-xl eh-accent-bg text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap"
+          >
+            Take Matching Test <ArrowRight size={14} />
+          </MagneticButton>
         </div>
-        <MagneticButton
-          type="button"
-          onClick={() => onOpenQuiz(profile.recommendedQuizId)}
-          className="min-h-[40px] px-4 rounded-xl eh-accent-bg text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap"
-        >
-          Take Matching Test <ArrowRight size={14} />
-        </MagneticButton>
+
+        <div className="pt-2.5 border-t eh-border space-y-1.5">
+          <p className="text-[11px] font-medium eh-muted">Recommended free study links</p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {studyResources.map((res) => (
+              <a
+                key={res.title}
+                href={safeExternalUrl(res.url) || '#'}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  onLogActivity(
+                    {
+                      category: 'study',
+                      label: `Studied for ${profile.name}: ${res.title}`,
+                      detail: res.source,
+                    },
+                    { silent: true }
+                  )
+                }
+                className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl eh-surface border eh-border hover:border-[var(--eh-accent)]/50 text-xs"
+              >
+                <div className="min-w-0">
+                  <p className="font-medium truncate">{res.source}</p>
+                  <p className="text-[11px] eh-muted truncate">{res.type}</p>
+                </div>
+                <ExternalLink size={12} className="eh-muted shrink-0" />
+              </a>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );

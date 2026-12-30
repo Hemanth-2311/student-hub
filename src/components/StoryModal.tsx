@@ -13,15 +13,16 @@ import {
 } from 'lucide-react';
 import type { AutoTrackOptions } from '../lib/autoTrack';
 import {
-  CURATED_COURSES,
   EARN_AND_INVEST,
   HACKATHONS,
   INTERVIEW_BANK,
+  INTERVIEW_RESOURCES,
   PLACEMENT_CALENDAR,
   PROFILE_CHECKLIST,
   PROJECT_IDEAS,
   RESOURCE_LINKS,
   RESUME_CHECKLIST,
+  ROADMAP_RESOURCES,
   ROLE_ROADMAPS,
   SCHOLARSHIPS,
   WELLNESS_TIPS,
@@ -30,14 +31,22 @@ import {
 import { safeExternalUrl } from '../lib/supabase';
 import type { AppState, ResumeData } from '../types';
 import { AiNewsTool } from './AiNewsTool';
+import { CalculatorsTool } from './CalculatorsTool';
+import { CoursesCertsTool } from './CoursesCertsTool';
+import { GovtExamsTool } from './GovtExamsTool';
 import { MagneticButton, ProgressActionButton, TabPillGlide } from './Interactions';
 import { SkillAdviserTool } from './SkillAdviserTool';
+import { TemplatesTool } from './TemplatesTool';
 import { TestArenaTool } from './TestArenaTool';
 
 export type StoryId =
   | 'ainews'
+  | 'courses'
   | 'tests'
   | 'adviser'
+  | 'calculators'
+  | 'templates'
+  | 'govt'
   | 'timer'
   | 'interviews'
   | 'resume'
@@ -64,8 +73,12 @@ interface Props {
 
 const TITLES: Record<StoryId, string> = {
   ainews: 'Daily AI News',
+  courses: 'Free Courses & Certifications',
   tests: 'Test Arena',
   adviser: 'Role & Company Skill Adviser',
+  calculators: 'CGPA, SGPA & Attendance',
+  templates: 'Free Templates & Scripts',
+  govt: 'Govt Portals & Exams',
   timer: 'Focus Timer',
   interviews: 'Mock Interviews',
   resume: 'Resume Builder',
@@ -144,6 +157,12 @@ export const StoryModal: React.FC<Props> = ({
               onLogActivity={onLogActivity}
             />
           )}
+          {story === 'courses' && (
+            <CoursesCertsTool
+              onLogActivity={onLogActivity}
+              onOpenAdviser={() => onSwitchStory('adviser')}
+            />
+          )}
           {story === 'tests' && (
             <TestArenaTool
               state={state}
@@ -193,9 +212,21 @@ export const StoryModal: React.FC<Props> = ({
               onLogActivity={onLogActivity}
             />
           )}
-          {story === 'resources' && <ResourcesBody onLogActivity={onLogActivity} />}
+          {story === 'resources' && (
+            <ResourcesBody
+              branch={state.branch}
+              onLogActivity={onLogActivity}
+              onOpenCourses={() => onSwitchStory('courses')}
+            />
+          )}
           {story === 'events' && <EventsBody />}
-          {story === 'roadmaps' && <RoadmapsBody state={state} />}
+          {story === 'roadmaps' && (
+            <RoadmapsBody
+              state={state}
+              onLogActivity={onLogActivity}
+              onOpenQuiz={(quizId) => onSwitchStory('tests', { quizId })}
+            />
+          )}
           {story === 'projects' && (
             <ProjectsBody
               state={state}
@@ -213,6 +244,15 @@ export const StoryModal: React.FC<Props> = ({
               onOpenQuiz={(quizId) => onSwitchStory('tests', { quizId })}
             />
           )}
+          {story === 'calculators' && <CalculatorsTool />}
+          {story === 'templates' && (
+            <TemplatesTool
+              state={state}
+              onLogActivity={onLogActivity}
+              onToast={onToast}
+            />
+          )}
+          {story === 'govt' && <GovtExamsTool onLogActivity={onLogActivity} />}
           {story === 'share' && <ShareRoomsBody onToast={onToast} />}
         </div>
       </div>
@@ -382,13 +422,35 @@ const InterviewsBody: React.FC<{
                   </p>
                 </div>
               </button>
-              <button
-                type="button"
-                onClick={() => onOpenQuiz(item.quizId)}
-                className="text-xs eh-accent-text font-medium whitespace-nowrap shrink-0 hover:underline cursor-pointer mt-0.5"
-              >
-                Practice quiz
-              </button>
+              <div className="flex flex-col items-end gap-1 shrink-0 mt-0.5">
+                <button
+                  type="button"
+                  onClick={() => onOpenQuiz(item.quizId)}
+                  className="text-xs eh-accent-text font-medium whitespace-nowrap hover:underline cursor-pointer"
+                >
+                  Practice quiz
+                </button>
+                {INTERVIEW_RESOURCES[item.topic] && (
+                  <a
+                    href={safeExternalUrl(INTERVIEW_RESOURCES[item.topic].url) || '#'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() =>
+                      onLogActivity(
+                        {
+                          category: 'prep',
+                          label: `Revised interview topic: ${item.topic}`,
+                          detail: INTERVIEW_RESOURCES[item.topic].label,
+                        },
+                        { silent: true }
+                      )
+                    }
+                    className="inline-flex items-center gap-1 text-[11px] eh-muted hover:text-[var(--eh-accent)] whitespace-nowrap"
+                  >
+                    Revise <ExternalLink size={11} />
+                  </a>
+                )}
+              </div>
             </div>
           );
         })}
@@ -590,15 +652,58 @@ const ResumeBody: React.FC<{
 };
 
 /* ---------- Resources (linked, never hosted) ---------- */
-const ResourcesBody: React.FC<{ onLogActivity: Props['onLogActivity'] }> = ({ onLogActivity }) => {
+const ResourcesBody: React.FC<{
+  branch: AppState['branch'];
+  onLogActivity: Props['onLogActivity'];
+  onOpenCourses: () => void;
+}> = ({ branch, onLogActivity, onOpenCourses }) => {
   const subjects = ['All', ...Array.from(new Set(RESOURCE_LINKS.map((r) => r.subject)))];
   const [sub, setSub] = useState('All');
-  const rows = sub === 'All' ? RESOURCE_LINKS : RESOURCE_LINKS.filter((r) => r.subject === sub);
+  const [onlyMine, setOnlyMine] = useState(false);
+  const [search, setSearch] = useState('');
+  const q = search.trim().toLowerCase();
+
+  const rows = RESOURCE_LINKS.filter((r) => {
+    if (sub !== 'All' && r.subject !== sub) return false;
+    if (onlyMine && !r.branches.includes(branch) && !r.branches.includes('All')) return false;
+    if (q && !`${r.title} ${r.source} ${r.type} ${r.subject} ${r.keywords.join(' ')}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
 
   return (
     <div className="space-y-4">
-      <p className="text-xs eh-muted">Curated links to official free portals (NPTEL, SWAYAM, GATE, freeCodeCamp).</p>
-      <div className="flex gap-2 overflow-x-auto eh-no-scrollbar">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <p className="text-xs eh-muted">
+          {RESOURCE_LINKS.length} verified free portals — NPTEL, SWAYAM, MIT OCW, Virtual Labs, NDLI, GATE &amp; more.
+        </p>
+        <button
+          type="button"
+          onClick={onOpenCourses}
+          className="text-xs eh-accent-text font-medium hover:underline cursor-pointer whitespace-nowrap text-left sm:text-right"
+        >
+          Looking for free certs? Open Courses
+        </button>
+      </div>
+
+      <div className="flex flex-col sm:flex-row gap-2">
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search subject, topic, NPTEL, SQL, GATE…"
+          className="flex-1 min-h-[40px] rounded-xl eh-surface-2 px-3 text-sm outline-none focus:border-[var(--eh-accent)]"
+        />
+        <button
+          type="button"
+          onClick={() => setOnlyMine((v) => !v)}
+          className={`min-h-[40px] px-3 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer border ${
+            onlyMine ? 'eh-accent-bg border-transparent' : 'eh-surface-2 eh-border eh-muted'
+          }`}
+        >
+          {onlyMine ? `Showing ${branch}` : `My Branch (${branch})`}
+        </button>
+      </div>
+
+      <div className="flex gap-2 overflow-x-auto eh-no-scrollbar pb-1">
         {subjects.map((s) => (
           <button
             key={s}
@@ -612,35 +717,42 @@ const ResourcesBody: React.FC<{ onLogActivity: Props['onLogActivity'] }> = ({ on
           </button>
         ))}
       </div>
-      <div className="space-y-2.5">
-        {rows.map((r) => (
-          <a
-            key={r.title}
-            href={safeExternalUrl(r.url) || '#'}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() =>
-              onLogActivity(
-                {
-                  category: 'study',
-                  label: `Opened resource: ${r.title}`,
-                  detail: `${r.source} · ${r.type}`,
-                },
-                { silent: true }
-              )
-            }
-            className="flex items-center justify-between gap-3 p-4 rounded-2xl eh-surface-2 hover:border-[var(--eh-accent)]/50 transition-colors"
-          >
-            <div className="min-w-0">
-              <p className="text-sm font-medium truncate">{r.title}</p>
-              <p className="text-xs eh-muted mt-0.5">
-                {r.source} · {r.type} · {r.subject}
-              </p>
-            </div>
-            <ExternalLink size={16} className="eh-muted shrink-0" />
-          </a>
-        ))}
-      </div>
+
+      {rows.length === 0 ? (
+        <div className="p-6 rounded-2xl eh-surface-2 text-center text-sm eh-muted">
+          No study resources match this search.
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          {rows.map((r) => (
+            <a
+              key={`${r.subject}-${r.title}`}
+              href={safeExternalUrl(r.url) || '#'}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() =>
+                onLogActivity(
+                  {
+                    category: 'study',
+                    label: `Opened resource: ${r.title}`,
+                    detail: `${r.source} · ${r.type}`,
+                  },
+                  { silent: true }
+                )
+              }
+              className="flex items-center justify-between gap-3 p-4 rounded-2xl eh-surface-2 hover:border-[var(--eh-accent)]/50 transition-colors"
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-medium truncate">{r.title}</p>
+                <p className="text-xs eh-muted mt-0.5">
+                  {r.source} · {r.type} · {r.subject}
+                </p>
+              </div>
+              <ExternalLink size={16} className="eh-muted shrink-0" />
+            </a>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
@@ -716,10 +828,15 @@ const EventsBody: React.FC = () => {
   );
 };
 
-/* ---------- Branch Roadmaps (All 12-week tracks unlocked!) ---------- */
-const RoadmapsBody: React.FC<{ state: AppState }> = ({ state }) => {
+/* ---------- Branch Roadmaps (All 12-week tracks + free study resources) ---------- */
+const RoadmapsBody: React.FC<{
+  state: AppState;
+  onLogActivity: Props['onLogActivity'];
+  onOpenQuiz: (quizId: string) => void;
+}> = ({ state, onLogActivity, onOpenQuiz }) => {
   const keys = Object.keys(ROLE_ROADMAPS);
   const [role, setRole] = useState(keys[0]);
+  const resPack = ROADMAP_RESOURCES[role];
 
   return (
     <div className="space-y-5">
@@ -753,6 +870,48 @@ const RoadmapsBody: React.FC<{ state: AppState }> = ({ state }) => {
             <div key={step} className="p-3.5 text-sm">{step}</div>
           ))}
         </div>
+
+        {resPack && (
+          <div className="space-y-2 pt-1">
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="text-xs font-semibold eh-muted uppercase tracking-wider">Free Study Resources for this Track</h4>
+              <button
+                type="button"
+                onClick={() => onOpenQuiz(resPack.quizId)}
+                className="text-xs eh-accent-text font-medium hover:underline cursor-pointer"
+              >
+                Practice track quiz
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {resPack.links.map((lk) => (
+                <a
+                  key={lk.label}
+                  href={safeExternalUrl(lk.url) || '#'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    onLogActivity(
+                      {
+                        category: 'study',
+                        label: `Opened roadmap resource: ${lk.label}`,
+                        detail: `${role} · ${lk.source}`,
+                      },
+                      { silent: true }
+                    )
+                  }
+                  className="flex items-center justify-between gap-2 p-3 rounded-xl eh-surface-2 hover:border-[var(--eh-accent)]/50 border eh-border text-xs"
+                >
+                  <div className="min-w-0">
+                    <p className="font-medium truncate">{lk.label}</p>
+                    <p className="text-[11px] eh-muted">{lk.source}</p>
+                  </div>
+                  <ExternalLink size={13} className="eh-muted shrink-0" />
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -925,42 +1084,10 @@ const CareerToolkitBody: React.FC<{
       )}
 
       {sub === 'courses' && (
-        <div className="space-y-2.5">
-          {CURATED_COURSES.map((c) => (
-            <a
-              key={c.title}
-              href={safeExternalUrl(c.url) || '#'}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() =>
-                onLogActivity(
-                  {
-                    category: 'study',
-                    label: `Opened course: ${c.title}`,
-                    detail: `${c.platform} · ${c.goal}`,
-                  },
-                  { silent: true }
-                )
-              }
-              className="flex items-center justify-between gap-3 p-4 rounded-2xl eh-surface-2 hover:border-[var(--eh-accent)]/50"
-            >
-              <div>
-                <p className="text-sm font-medium">{c.title}</p>
-                <p className="text-xs eh-muted mt-0.5">
-                  {c.platform} · {c.goal} · {c.branch}
-                </p>
-              </div>
-              <ExternalLink size={16} className="eh-muted shrink-0" />
-            </a>
-          ))}
-          <button
-            type="button"
-            onClick={onOpenAdviser}
-            className="text-xs eh-accent-text hover:underline cursor-pointer"
-          >
-            Not sure which course to pick? Open Role &amp; Company Skill Adviser
-          </button>
-        </div>
+        <CoursesCertsTool
+          onLogActivity={onLogActivity}
+          onOpenAdviser={onOpenAdviser}
+        />
       )}
 
       {sub === 'earn' && (

@@ -1,7 +1,16 @@
-import React, { useState } from 'react';
-import { ExternalLink, Mail, Plus, Target, Trash2 } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { ExternalLink, Mail, Plus, ShieldAlert, Target, Trash2, Trophy } from 'lucide-react';
 import type { AutoTrackOptions } from '../lib/autoTrack';
-import { COMPANY_ADVISER, JOB_PORTALS, todayISO, uid, YEAR_META } from '../lib/data';
+import {
+  COMPANY_ADVISER,
+  INTERNSHIP_SAFETY_TIPS,
+  JOB_PORTALS,
+  todayISO,
+  uid,
+  YEAR_META,
+  type JobPortalItem,
+  type OpportunityTrack,
+} from '../lib/data';
 import { safeExternalUrl } from '../lib/supabase';
 import type { AppState, JobStatus } from '../types';
 import { LiquidHeartButton, ProgressActionButton, TabPillGlide, VelocityTiltCard } from './Interactions';
@@ -24,9 +33,12 @@ export const JobsTab: React.FC<{
   query: string;
   onUpdate: (fn: (prev: AppState) => AppState) => void;
   onOpenCompanyAdviser: (companyId?: string) => void;
-  onLogActivity: (opts: AutoTrackOptions) => void;
+  onOpenQuiz?: (quizId: string) => void;
+  onLogActivity: (opts: AutoTrackOptions, extra?: { silent?: boolean }) => void;
   onToast: (msg: string) => void;
-}> = ({ state, query, onUpdate, onOpenCompanyAdviser, onLogActivity, onToast }) => {
+}> = ({ state, query, onUpdate, onOpenCompanyAdviser, onOpenQuiz, onLogActivity, onToast }) => {
+  const [section, setSection] = useState<'explore' | 'tracker'>('explore');
+  const [trackFilter, setTrackFilter] = useState<'All' | OpportunityTrack>('All');
   const [filter, setFilter] = useState<'All' | JobStatus>('All');
   const [company, setCompany] = useState('');
   const [role, setRole] = useState('');
@@ -113,13 +125,197 @@ export const JobsTab: React.FC<{
     return true;
   });
 
+  const trackCounts = useMemo(() => {
+    const counts = { noInterview: 0, assessment: 0, freelancing: 0 };
+    for (const p of JOB_PORTALS) {
+      if (p.track === 'No Interview') counts.noInterview += 1;
+      else if (p.track === 'Assessment / Test') counts.assessment += 1;
+      else counts.freelancing += 1;
+    }
+    return counts;
+  }, []);
+
+  const filteredPortals = useMemo(() => {
+    return JOB_PORTALS.filter((p) => {
+      if (trackFilter !== 'All' && p.track !== trackFilter) return false;
+      if (q && !`${p.name} ${p.track} ${p.payModel} ${p.howToEnter} ${p.desc}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [trackFilter, q]);
+
+  const trackOpportunity = (portal: JobPortalItem) => {
+    const already = state.jobs.some((j) => j.company.toLowerCase() === portal.name.toLowerCase());
+    if (already) {
+      onToast(`${portal.name} is already in your tracker`);
+      return;
+    }
+    onUpdate((prev) => ({
+      ...prev,
+      jobs: [
+        {
+          id: uid('job'),
+          company: portal.name.slice(0, 60),
+          role: `${portal.track} Opportunity`.slice(0, 70),
+          link: safeExternalUrl(portal.url) || '',
+          status: 'Saved',
+          notes: portal.howToEnter,
+          saved: true,
+          updatedAt: todayISO(),
+        },
+        ...prev.jobs,
+      ],
+    }));
+    onLogActivity({
+      category: 'placement',
+      label: `Saved opportunity: ${portal.name}`,
+      detail: portal.track,
+    });
+    onToast(`Added ${portal.name} to Tracker`);
+  };
+
   return (
     <div className="space-y-5">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight">Jobs &amp; Internships</h1>
-        <p className="text-sm eh-muted">Track every application, open matching company skill checklists, and draft manual cover emails.</p>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight">Jobs, Internships &amp; Freelance</h1>
+          <p className="text-sm eh-muted">
+            {JOB_PORTALS.length} verified platforms — {trackCounts.noInterview} no-interview / direct, {trackCounts.assessment} assessment/test-based &amp; {trackCounts.freelancing} freelancing.
+          </p>
+        </div>
       </div>
 
+      <TabPillGlide
+        value={section}
+        onChange={setSection}
+        className="max-w-md"
+        options={[
+          { id: 'explore', label: `Internships & Gigs (${JOB_PORTALS.length})` },
+          { id: 'tracker', label: `My Tracker (${state.jobs.length})` },
+        ]}
+      />
+
+      {section === 'explore' && (
+        <div className="space-y-5">
+          <div className="flex gap-2 overflow-x-auto eh-no-scrollbar pb-1">
+            {(
+              [
+                { id: 'All', label: `All · ${JOB_PORTALS.length}` },
+                { id: 'No Interview', label: `No Interview · ${trackCounts.noInterview}` },
+                { id: 'Assessment / Test', label: `Test / Assessment · ${trackCounts.assessment}` },
+                { id: 'Freelancing', label: `Freelancing · ${trackCounts.freelancing}` },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setTrackFilter(opt.id)}
+                className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer border transition-colors ${
+                  trackFilter === opt.id
+                    ? 'eh-accent-bg border-transparent'
+                    : 'eh-surface eh-border eh-muted hover:text-[var(--eh-text)]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          {filteredPortals.length === 0 ? (
+            <div className="eh-surface rounded-2xl p-8 text-center text-sm eh-muted">
+              No internships or freelance platforms match this filter.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {filteredPortals.map((portal) => {
+                const tracked = state.jobs.some((j) => j.company.toLowerCase() === portal.name.toLowerCase());
+                const trackColor =
+                  portal.track === 'No Interview'
+                    ? 'eh-accent-text'
+                    : portal.track === 'Assessment / Test'
+                      ? 'text-amber-500'
+                      : 'text-sky-500';
+                return (
+                  <VelocityTiltCard key={portal.id} className="p-5 flex flex-col justify-between gap-3">
+                    <div className="space-y-1.5">
+                      <p className="text-[11px] eh-muted">
+                        <span className={`font-semibold ${trackColor}`}>{portal.track}</span> · {portal.payModel}
+                      </p>
+                      <h2 className="text-base font-semibold leading-snug">{portal.name}</h2>
+                      <p className="text-xs eh-muted leading-relaxed">{portal.desc}</p>
+                      <p className="text-xs pt-0.5">
+                        <span className="eh-muted">Selection:</span> {portal.howToEnter}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t eh-border">
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => trackOpportunity(portal)}
+                          disabled={tracked}
+                          className={`text-xs font-medium cursor-pointer ${
+                            tracked ? 'eh-muted cursor-default' : 'hover:text-[var(--eh-accent)]'
+                          }`}
+                        >
+                          {tracked ? 'Tracked' : '+ Track'}
+                        </button>
+                        {portal.quizId && onOpenQuiz && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenQuiz(portal.quizId!)}
+                            className="inline-flex items-center gap-1 text-xs eh-muted hover:text-[var(--eh-accent)] cursor-pointer"
+                          >
+                            <Trophy size={12} /> Prep test
+                          </button>
+                        )}
+                      </div>
+                      <a
+                        href={safeExternalUrl(portal.url) || '#'}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() =>
+                          onLogActivity(
+                            {
+                              category: 'placement',
+                              label: `Opened portal: ${portal.name}`,
+                              detail: portal.track,
+                            },
+                            { silent: true }
+                          )
+                        }
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold eh-accent-text hover:underline whitespace-nowrap"
+                      >
+                        Open <ExternalLink size={13} />
+                      </a>
+                    </div>
+                  </VelocityTiltCard>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Student Safety Checklist */}
+          <section className="eh-surface rounded-2xl p-5 space-y-3">
+            <div className="flex items-center gap-2">
+              <ShieldAlert size={16} className="eh-accent-text shrink-0" />
+              <h2 className="text-base font-semibold">Internship &amp; Freelance Safety Guide</h2>
+            </div>
+            <ol className="divide-y eh-border text-sm">
+              {INTERNSHIP_SAFETY_TIPS.map((tip, idx) => (
+                <li key={idx} className="py-2.5 flex gap-3 items-start leading-relaxed">
+                  <span className="font-mono text-xs eh-accent-text tabular-nums pt-0.5 shrink-0">
+                    0{idx + 1}
+                  </span>
+                  <span className="eh-muted">{tip}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+      )}
+
+      {section === 'tracker' && (
+        <div className="space-y-5">
       {/* Add job + Application helper */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <VelocityTiltCard className="p-5 space-y-3">
@@ -307,28 +503,8 @@ export const JobsTab: React.FC<{
           </div>
         )}
       </div>
-
-      {/* External Portals (linked only, never copied) */}
-      <section className="space-y-3 pt-2">
-        <h2 className="text-base font-semibold">Official Job &amp; Internship Portals</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {JOB_PORTALS.map((portal) => (
-            <a
-              key={portal.name}
-              href={safeExternalUrl(portal.url) || '#'}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="eh-surface rounded-2xl p-4 flex items-start justify-between gap-3 hover:border-[var(--eh-accent)]/50 transition-colors"
-            >
-              <div>
-                <p className="text-sm font-semibold">{portal.name}</p>
-                <p className="text-xs eh-muted mt-0.5">{portal.desc}</p>
-              </div>
-              <ExternalLink size={15} className="eh-muted shrink-0 mt-0.5" />
-            </a>
-          ))}
         </div>
-      </section>
+      )}
     </div>
   );
 };

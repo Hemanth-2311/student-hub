@@ -397,6 +397,7 @@ export default function App() {
                 query={query}
                 onUpdate={updateState}
                 onLogActivity={logAutoActivity}
+                onOpenStory={openStory}
               />
             )}
             {tab === 'offers' && (
@@ -411,6 +412,7 @@ export default function App() {
                       : [...prev.savedOffers, id],
                   }))
                 }
+                onLogActivity={logAutoActivity}
               />
             )}
             {tab === 'jobs' && (
@@ -421,6 +423,7 @@ export default function App() {
                 onOpenCompanyAdviser={(companyId) =>
                   openStory('adviser', { adviserMode: 'company', adviserId: companyId })
                 }
+                onOpenQuiz={(quizId) => openStory('tests', { quizId })}
                 onLogActivity={logAutoActivity}
                 onToast={showToast}
               />
