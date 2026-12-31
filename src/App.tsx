@@ -10,15 +10,8 @@ import { StoryModal, type StoryId } from './components/StoryModal';
 import { SubjectsTab } from './components/SubjectsTab';
 import { applyAutoTrack, type AutoTrackOptions } from './lib/autoTrack';
 import { createDefaultState, todayISO, YEAR_META } from './lib/data';
-import {
-  fetchMyProfile,
-  isSupabaseConfigured,
-  loadStoredSession,
-  refreshAuthSession,
-  saveMyProfile,
-  signOutAccount,
-} from './lib/supabase';
-import type { AppState, AuthSession, BranchKey, TabKey, YearKey } from './types';
+import { sanitizeAppState } from './lib/stateSanitizer';
+import type { AppState, BranchKey, TabKey, YearKey } from './types';
 
 const STORAGE_KEY = 'eh_app_state_v1';
 
@@ -35,27 +28,7 @@ function loadInitialState(): AppState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return base;
-    const parsed = JSON.parse(raw) as Partial<AppState>;
-    return {
-      ...base,
-      ...parsed,
-      streak: { ...base.streak, ...(parsed.streak || {}) },
-      resume: { ...base.resume, ...(parsed.resume || {}) },
-      seenDots: { ...base.seenDots, ...(parsed.seenDots || {}) },
-      subjects: Array.isArray(parsed.subjects) ? parsed.subjects : base.subjects,
-      tasks: Array.isArray(parsed.tasks) ? parsed.tasks : base.tasks,
-      timetable: Array.isArray(parsed.timetable) ? parsed.timetable : base.timetable,
-      jobs: Array.isArray(parsed.jobs) ? parsed.jobs : base.jobs,
-      savedNews: Array.isArray(parsed.savedNews) ? parsed.savedNews : base.savedNews,
-      readNews: Array.isArray(parsed.readNews) ? parsed.readNews : base.readNews,
-      testHistory: Array.isArray(parsed.testHistory) ? parsed.testHistory : base.testHistory,
-      checkedCompanySkills:
-        parsed.checkedCompanySkills && typeof parsed.checkedCompanySkills === 'object'
-          ? parsed.checkedCompanySkills
-          : base.checkedCompanySkills,
-      activityLog: Array.isArray(parsed.activityLog) ? parsed.activityLog : base.activityLog,
-      autoTrackTasks: typeof parsed.autoTrackTasks === 'boolean' ? parsed.autoTrackTasks : true,
-    };
+    return sanitizeAppState(JSON.parse(raw), base);
   } catch {
     return base;
   }
@@ -72,10 +45,8 @@ export default function App() {
   }>({});
   const [query, setQuery] = useState('');
   const [toast, setToast] = useState<string | null>(null);
-  const [session, setSession] = useState<AuthSession | null>(null);
 
   const toastTimer = useRef<number | null>(null);
-  const syncTimer = useRef<number | null>(null);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -115,69 +86,7 @@ export default function App() {
     }
   }, [state]);
 
-  // Restore Supabase session once on mount
-  useEffect(() => {
-    if (!isSupabaseConfigured()) return;
-    const saved = loadStoredSession();
-    if (!saved) return;
-    setSession(saved);
-    (async () => {
-      try {
-        const profile = await fetchMyProfile(saved);
-        if (profile?.app_data && typeof profile.app_data === 'object') {
-          setState((prev) => ({
-            ...prev,
-            ...profile.app_data,
-            onboarded: true,
-            name: profile.name || prev.name,
-          }));
-        }
-      } catch {
-        const refreshed = await refreshAuthSession(saved.refresh_token);
-        setSession(refreshed);
-      }
-    })();
-  }, []);
-
-  const handleSessionChange = useCallback(
-    async (next: AuthSession | null) => {
-      if (!next) {
-        await signOutAccount(session?.access_token);
-        setSession(null);
-        showToast('Signed out');
-        return;
-      }
-      setSession(next);
-      try {
-        const profile = await fetchMyProfile(next);
-        if (profile?.app_data && Object.keys(profile.app_data).length > 0) {
-          setState((prev) => ({
-            ...prev,
-            ...profile.app_data,
-            onboarded: true,
-            name: profile.name || prev.name,
-          }));
-        }
-      } catch {
-        showToast('Could not fetch cloud profile yet');
-      }
-    },
-    [session?.access_token, showToast]
-  );
-
-  // Debounced cloud sync when signed in
-  useEffect(() => {
-    if (!session || !isSupabaseConfigured() || !state.onboarded) return;
-    if (syncTimer.current) window.clearTimeout(syncTimer.current);
-    syncTimer.current = window.setTimeout(() => {
-      saveMyProfile(session, state).catch(() => {
-        // silent retry on next change or manual Sync Now
-      });
-    }, 1500);
-    return () => {
-      if (syncTimer.current) window.clearTimeout(syncTimer.current);
-    };
-  }, [session, state]);
+  // Local-only mode: no external cloud auth or network sync.
 
   const updateState = useCallback((fn: (prev: AppState) => AppState) => {
     setState((prev) => fn(prev));
@@ -286,13 +195,15 @@ export default function App() {
 
   const activeIdx = Math.max(0, NAV_ITEMS.findIndex((n) => n.id === tab));
 
-  const syncNow = async () => {
-    if (!session) return;
-    await saveMyProfile(session, state);
-    showToast('Cloud backup synced');
-  };
-
   const resetAll = () => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('eh_student_calcs_v1');
+      localStorage.removeItem('eh_supabase_session_v1');
+      localStorage.removeItem('eh_supabase_session');
+    } catch {
+      // ignore storage errors
+    }
     const fresh = createDefaultState();
     fresh.theme = state.theme;
     setState(fresh);
@@ -431,10 +342,7 @@ export default function App() {
             {tab === 'profile' && (
               <ProfileTab
                 state={state}
-                session={session}
                 onUpdate={updateState}
-                onSessionChange={handleSessionChange}
-                onSyncNow={syncNow}
                 onResetAll={resetAll}
                 onToast={showToast}
               />

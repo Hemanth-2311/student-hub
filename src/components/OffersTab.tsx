@@ -8,7 +8,7 @@ import {
   OFFERS_LIST,
   type OfferCategory,
 } from '../lib/data';
-import { safeExternalUrl } from '../lib/supabase';
+import { safeExternalUrl } from '../lib/safeUrl';
 import type { AppState } from '../types';
 import { LiquidHeartButton, TabPillGlide, VelocityTiltCard } from './Interactions';
 

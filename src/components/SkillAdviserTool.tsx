@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ArrowRight, CheckSquare, ExternalLink, Square } from 'lucide-react';
 import type { AutoTrackOptions } from '../lib/autoTrack';
 import { COMPANY_ADVISER, getResourcesForSubject, ROLE_ADVISER } from '../lib/data';
-import { safeExternalUrl } from '../lib/supabase';
+import { safeExternalUrl } from '../lib/safeUrl';
 import type { AppState } from '../types';
 import { MagneticButton, TabPillGlide } from './Interactions';
 

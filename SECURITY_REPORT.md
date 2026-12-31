@@ -1,34 +1,34 @@
-# Engineers Hub — Security Review (28 Items, 100% Free Edition)
+# Engineers Hub — Security Review (28 Items, 100% Free Local-Only Edition)
 
-Honest status of every security item for a static Netlify Drop site backed by Supabase free plan (with zero payments, subscriptions, or admin panel).
+Honest status of every security item for a static Netlify Drop site running strictly on **local device storage** (zero backend server, zero login accounts, zero external API calls, zero payments, and zero admin panel).
 
 | # | Security Item | Status | Notes |
 |---|---------------|--------|-------|
-| 1 | Proper authentication | Implemented | Supabase Email/Password Auth with email confirmation enabled. |
-| 2 | Hide API keys | Implemented / N/A | Only the public Supabase `anon` key sits in client constants. No service keys, API secrets, or passwords exist in code. |
-| 3 | Secure the database | Implemented | Row-Level Security (RLS) enabled on `public.profiles` so each user reads/edits strictly their own row (`auth.uid() = id`). |
-| 4 | Enforce HTTPS | Implemented | Netlify serves HTTPS by default; `public/_headers` adds HSTS and `upgrade-insecure-requests`. |
-| 5 | Hash passwords | Implemented | Handled server-side by Supabase Auth (bcrypt). App never stores plaintext passwords. |
-| 6 | Validate forms server-side | Implemented | SQL `CHECK` constraints (`name_len`, `year_valid`, `app_data_size` 512 KB cap) + trigger guarding immutable `id`/`email`. |
-| 7 | Protect against XSS | Implemented | React escapes all rendered text by default; zero `dangerouslySetInnerHTML`, `innerHTML`, or `eval`. External AI News, offer, and job links validated for `https:`/`http:`/`mailto:`. |
-| 8 | Log & monitor suspicious activity | Managed by Supabase | Supabase Dashboard provides Auth event logs for sign-ups, logins, and password resets. |
-| 9 | Lock down admin routes | N/A (Removed) | No admin panel or privileged RPC routes exist because every feature is 100% free. |
-| 10 | Parameterized queries | Implemented | Supabase PostgREST endpoints bind all parameters; zero raw SQL string concatenation. |
-| 11 | Check environment variables | Implemented | Public constants clearly marked in `src/lib/supabase.ts`; placeholder values safely trigger local storage mode instead of crashing. |
-| 12 | Rate limiting | Managed by Supabase | Supabase Auth applies built-in rate limits on login, signup, and password reset. Static hosting cannot rate-limit static page loads. |
-| 13 | Restrict CORS | Managed by Supabase | Restrict Allowed Origins / Redirect URLs in Supabase Dashboard -> Authentication -> URL Configuration to your Netlify domain. |
-| 14 | Security headers | Implemented | `public/_headers` sets CSP (`script-src 'self' https://cdn.jsdelivr.net`, `connect-src 'self' https://*.supabase.co`), `nosniff`, `DENY`, HSTS, Referrer-Policy, Permissions-Policy. |
-| 15 | Secure session cookies | N/A (Bearer token) | Static SPA uses Supabase short-lived JWT access tokens + refresh tokens via HTTPS `Authorization: Bearer` header. |
-| 16 | CSRF protection | Implemented | Bearer token authorization is not auto-sent by browsers on cross-site requests, removing classic cookie-CSRF risk. |
-| 17 | Password reset links expire | Implemented | Uses Supabase `/auth/v1/recover` expiring links (configure 1h expiry in Supabase Auth settings). |
-| 18 | Restrict upload types/sizes | Implemented | No binary file upload; Backup/Restore accepts JSON text only, validated against schema checks and capped at 256 KB on client (512 KB DB check). |
-| 19 | Verify prices & payments | N/A (100% Free) | All subscriptions, payments, and Pro gating have been removed; no money is collected inside or via the app. |
-| 20 | Disable production debug mode | Implemented | Vite production build strips dev helpers; no stack traces or tokens logged to `console`. |
-| 21 | Update vulnerable dependencies | Lean deps | Minimal dependencies (`react`, `react-dom`, `lucide-react`); run `npm audit` locally before deploying and pin exact versions in `package.json`. |
-| 22 | Remove unused packages | Verified | Unused libraries omitted from app bundle (`src/` imports only React, Lucide icons, and native browser APIs). |
-| 23 | Check for exposed files | Verified | Deploy only the `dist/` folder to Netlify Drop. Never upload `.env`, `.git`, or `supabase_setup.sql`. |
-| 24 | Scan Git history for secrets | Manual step | Run `gitleaks` or inspect `git log -p` before pushing to any public Git repository. |
-| 25 | Revoke & replace compromised keys | Manual step | If an anon key ever needs rotation, rotate immediately in Supabase Dashboard -> Project Settings -> API. |
-| 26 | Thorough security review | Completed | Reviewed Supabase client, SQL schema, `_headers`, URL validator, JSON restore validator, and React rendering sinks. |
-| 27 | Test protections | Partially tested | Verified TypeScript, build, and lint here. Live Supabase RLS test (attempting to read another user's row) is **untested** until you run `supabase_setup.sql` on your live project. |
-| 28 | Report of findings & fixes | Completed | This file. Removing Pro/admin/payment code reduced overall attack surface significantly. |
+| 1 | Proper authentication | N/A (Local-Only) | No user accounts, login forms, or password flows exist. Every tool opens directly with zero sign-in friction. |
+| 2 | Hide API keys | Verified | Zero API keys, service tokens, or credentials exist in client code or the production bundle. |
+| 3 | Secure the database | N/A (Local-Only) | No remote database exists. Progress stays strictly inside the user's browser `localStorage` (`eh_app_state_v1`, `eh_student_calcs_v1`). |
+| 4 | Enforce HTTPS | Implemented | Netlify serves HTTPS by default; `public/_headers` adds HSTS (`max-age=31536000; includeSubDomains`) and `upgrade-insecure-requests`. |
+| 5 | Hash passwords | N/A (Local-Only) | No passwords are collected, transmitted, or stored anywhere. |
+| 6 | Validate forms & restored data | Implemented | `sanitizeAppState()` strictly validates every field (enums, ranges, string lengths, arrays, records, `flashcardStatus`) when loading `localStorage` or restoring JSON backups. |
+| 7 | Protect against XSS | Implemented | React escapes all rendered text by default; zero `dangerouslySetInnerHTML`, `innerHTML`, or `eval` sinks in app code. All outbound links pass through `safeExternalUrl()` allowing only `https:`, `http:`, and `mailto:`, opening with `rel="noopener noreferrer"`. |
+| 8 | Log & monitor suspicious activity | N/A (Static Site) | Zero server endpoints or user accounts to audit. No telemetry, analytics beacons, or activity tracking are sent off-device. |
+| 9 | Lock down admin routes | N/A (Removed) | No admin panel, hidden routes, or privileged actions exist because every feature is 100% free. |
+| 10 | Parameterized queries | N/A (No SQL) | No SQL engine or query construction exists anywhere in the app. |
+| 11 | Check environment variables | Verified | App requires zero runtime environment variables. `.env.example` holds placeholder names only from the workspace template. |
+| 12 | Rate limiting | N/A (Static CDN) | Static assets are served by Netlify's CDN with zero mutable API routes to abuse. |
+| 13 | Restrict CORS | N/A (Same-Origin) | App performs zero cross-origin `fetch`/XHR calls; CSP enforces `connect-src 'self'`. |
+| 14 | Security headers | Implemented | `public/_headers` enforces strict CSP (`default-src 'self'; script-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, HSTS, `Referrer-Policy`, and `Permissions-Policy`. |
+| 15 | Secure session cookies | N/A (No Cookies) | App sets zero cookies and zero server sessions. |
+| 16 | CSRF protection | N/A (No Auth/Writes) | Zero authenticated endpoints or state-changing server requests exist. |
+| 17 | Password reset links expire | N/A (Local-Only) | No password reset mechanism exists. |
+| 18 | Restrict upload types/sizes | Implemented | Backup import reads `.json` files or pasted JSON text strictly client-side, capped at **256 KB**, parsed safely in `try/catch`, and passed through `sanitizeAppState()`. |
+| 19 | Verify prices & payments | N/A (100% Free) | Zero paywalls, subscriptions, pricing tiers, or payment integrations exist. |
+| 20 | Disable production debug mode | Implemented | Vite production build strips dev helpers; root `ErrorBoundary` displays a calm recovery screen (`Reload Hub` / `Reset & Reload`) instead of raw stack traces, and zero tokens or secrets are logged to `console`. |
+| 21 | Update vulnerable dependencies | Review before deploy | Production UI imports only `react`, `react-dom`, and `lucide-react`; run `npm audit` periodically and update packages when advisories appear. |
+| 22 | Remove unused packages | Note | Template `package.json` includes dev/server template packages (`@google/genai`, `express`, `dotenv`) that are not imported by `src/` and are excluded from the static `dist/` client bundle. |
+| 23 | Check for exposed files | Verified | Deploy only the `dist/` folder to Netlify Drop. Never upload `.env`, `.git`, or source folders. Legacy cloud session keys are cleared on reset. |
+| 24 | Scan Git history for secrets | Manual step | Run `gitleaks` or review `git log -p` before publishing source code to a public repository. |
+| 25 | Revoke & replace compromised keys | N/A (No Keys) | No runtime API keys or client secrets are bundled in the app. |
+| 26 | Thorough security review | Completed | Audited `public/_headers`, `public/_redirects`, `src/lib/safeUrl.ts`, `src/lib/stateSanitizer.ts`, `src/components/ErrorBoundary.tsx`, `src/components/ProfileTab.tsx`, and all outbound links (`target="_blank" rel="noopener noreferrer"`). |
+| 27 | Test protections | Verified (Static/Build) | Verified TypeScript strict check (`tsc --noEmit`), Vite production build (`dist/`), bundle headers/redirects presence, and residual unsafe-sink grep scan (`innerHTML`, `dangerouslySetInnerHTML`, `window.alert`, `window.open`, non-HTTPS links). |
+| 28 | Report of findings & fixes | Completed | Removed legacy cloud auth plumbing, eliminated leaked internal file paths, tightened CSP to `script-src 'self'; connect-src 'self'`, added strict JSON import sanitization with 256 KB cap, fixed reset cleanup for calculator storage, and added React Error Boundary recovery. |

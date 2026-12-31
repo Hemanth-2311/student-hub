@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Clock, ExternalLink, RotateCcw, XCircle } from 'lucide-react';
 import type { AutoTrackOptions } from '../lib/autoTrack';
 import { getResourcesForSubject, TEST_CATALOG, todayISO, uid, type QuizDefinition, type TestTrack } from '../lib/data';
-import { safeExternalUrl } from '../lib/supabase';
+import { safeExternalUrl } from '../lib/safeUrl';
 import type { AppState } from '../types';
 import { ProgressActionButton, TabPillGlide } from './Interactions';
 
@@ -69,21 +69,21 @@ export const TestArenaTool: React.FC<{
     });
   }, [activeQuiz, answers, onLogActivity, onUpdate, submitted]);
 
-  // Live countdown timer when running a timed quiz
+  // Pure countdown tick (no side effects inside state updater)
   useEffect(() => {
-    if (!activeQuiz || !timed || submitted) return;
+    if (!activeQuiz || !timed || submitted || secsLeft <= 0) return;
     const t = window.setInterval(() => {
-      setSecsLeft((s) => {
-        if (s <= 1) {
-          window.clearInterval(t);
-          finishQuiz();
-          return 0;
-        }
-        return s - 1;
-      });
+      setSecsLeft((s) => (s > 0 ? s - 1 : 0));
     }, 1000);
     return () => window.clearInterval(t);
-  }, [activeQuiz, timed, submitted, finishQuiz]);
+  }, [activeQuiz, timed, submitted, secsLeft > 0]);
+
+  // Auto-submit safely outside the interval updater when timer hits 0
+  useEffect(() => {
+    if (activeQuiz && timed && !submitted && secsLeft === 0) {
+      finishQuiz();
+    }
+  }, [activeQuiz, timed, submitted, secsLeft, finishQuiz]);
 
   const bestByQuiz = useMemo(() => {
     const map: Record<string, number> = {};
@@ -101,8 +101,8 @@ export const TestArenaTool: React.FC<{
     return (
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <p className="text-xs eh-muted">
-            Timed or untimed practice with instant explanations. Attempts saved: {state.testHistory.length}
+          <p className="text-xs eh-muted tabular-nums">
+            {TEST_CATALOG.length} timed or untimed tests with instant explanations · Attempts saved: {state.testHistory.length}
           </p>
           <label className="inline-flex items-center gap-2 text-xs cursor-pointer select-none">
             <input

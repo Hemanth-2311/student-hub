@@ -21,7 +21,7 @@ import {
   SUBJECT_SUGGESTIONS,
   uid,
 } from '../lib/data';
-import { safeExternalUrl } from '../lib/supabase';
+import { safeExternalUrl } from '../lib/safeUrl';
 import type { AppState, BranchKey } from '../types';
 import { OriginMenu, TabPillGlide, VelocityTiltCard } from './Interactions';
 import type { StoryId } from './StoryModal';
@@ -39,6 +39,7 @@ export const SubjectsTab: React.FC<{
   const [view, setView] = useState<'my' | 'library'>('my');
   const [libBranch, setLibBranch] = useState<BranchKey>(state.branch);
   const [openRes, setOpenRes] = useState<Record<string, boolean>>({});
+  const [libSearch, setLibSearch] = useState('');
   const [name, setName] = useState('');
   const [newItemMap, setNewItemMap] = useState<Record<string, string>>({});
 
@@ -74,9 +75,31 @@ export const SubjectsTab: React.FC<{
     (s) => !q || s.name.toLowerCase().includes(q) || s.notes.toLowerCase().includes(q)
   );
 
-  const librarySubjects = SUBJECT_SUGGESTIONS[libBranch].filter(
-    (s) => !q || s.toLowerCase().includes(q)
-  );
+  const libQuery = (libSearch || query).trim().toLowerCase();
+  const librarySubjects = SUBJECT_SUGGESTIONS[libBranch].filter((s) => {
+    if (!libQuery) return true;
+    const pack = getResourcesForSubject(s, libBranch);
+    return (
+      s.toLowerCase().includes(libQuery) ||
+      pack.keyTopics.some((t) => t.toLowerCase().includes(libQuery)) ||
+      pack.resources.some((r) => `${r.title} ${r.source} ${r.type}`.toLowerCase().includes(libQuery))
+    );
+  });
+
+  const addKeyTopicsToChecklist = (subId: string, topics: string[]) => {
+    onUpdate((prev) => ({
+      ...prev,
+      subjects: prev.subjects.map((x) => {
+        if (x.id !== subId) return x;
+        const existing = new Set(x.checklist.map((c) => c.text.toLowerCase()));
+        const additions = topics
+          .filter((t) => !existing.has(t.toLowerCase()))
+          .map((t) => ({ id: uid('ck'), text: t, done: false }));
+        if (additions.length === 0) return x;
+        return { ...x, checklist: [...x.checklist, ...additions] };
+      }),
+    }));
+  };
 
   return (
     <div className="space-y-5">
@@ -368,35 +391,55 @@ export const SubjectsTab: React.FC<{
                       </div>
 
                       {isResExpanded && (
-                        <div className="divide-y eh-border rounded-xl eh-surface-2 overflow-hidden">
-                          {matched.resources.map((res) => (
-                            <a
-                              key={`${sub.id}-${res.title}`}
-                              href={safeExternalUrl(res.url) || '#'}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={() =>
-                                onLogActivity(
-                                  {
-                                    category: 'study',
-                                    label: `Studied resource: ${res.title}`,
-                                    detail: `${sub.name} · ${res.type}`,
-                                    matchKeywords: [sub.name, 'notes', 'study'],
-                                  },
-                                  { silent: true }
-                                )
-                              }
-                              className="flex items-center justify-between gap-2 px-3 py-2 text-xs hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-                            >
-                              <div className="min-w-0">
-                                <p className="font-medium truncate">{res.title}</p>
-                                <p className="text-[11px] eh-muted">
-                                  {res.source} · {res.type}
-                                </p>
-                              </div>
-                              <ExternalLink size={13} className="eh-muted shrink-0" />
-                            </a>
-                          ))}
+                        <div className="space-y-2.5">
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-[11px] eh-muted">
+                                Key topics: {matched.matchedTitle}
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => addKeyTopicsToChecklist(sub.id, matched.keyTopics)}
+                                className="text-[11px] eh-accent-text hover:underline cursor-pointer whitespace-nowrap"
+                              >
+                                + Add to checklist
+                              </button>
+                            </div>
+                            <p className="text-[11px] eh-muted leading-relaxed">
+                              {matched.keyTopics.join(' · ')}
+                            </p>
+                          </div>
+
+                          <div className="divide-y eh-border rounded-xl eh-surface-2 overflow-hidden">
+                            {matched.resources.map((res) => (
+                              <a
+                                key={`${sub.id}-${res.title}`}
+                                href={safeExternalUrl(res.url) || '#'}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() =>
+                                  onLogActivity(
+                                    {
+                                      category: 'study',
+                                      label: `Studied resource: ${res.title}`,
+                                      detail: `${sub.name} · ${res.type}`,
+                                      matchKeywords: [sub.name, 'notes', 'study'],
+                                    },
+                                    { silent: true }
+                                  )
+                                }
+                                className="flex items-center justify-between gap-2 px-3 py-2 text-xs hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                              >
+                                <div className="min-w-0">
+                                  <p className="font-medium truncate">{res.title}</p>
+                                  <p className="text-[11px] eh-muted">
+                                    {res.source} · {res.type}
+                                  </p>
+                                </div>
+                                <ExternalLink size={13} className="eh-muted shrink-0" />
+                              </a>
+                            ))}
+                          </div>
                         </div>
                       )}
                     </div>
@@ -427,6 +470,23 @@ export const SubjectsTab: React.FC<{
             ))}
           </div>
 
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+            <input
+              value={libSearch}
+              onChange={(e) => setLibSearch(e.target.value)}
+              placeholder={`Search ${libBranch} subjects, topics, textbooks, labs…`}
+              className="flex-1 min-h-[40px] rounded-xl eh-surface px-3.5 text-sm outline-none border eh-border focus:border-[var(--eh-accent)]"
+            />
+            <span className="text-xs eh-muted whitespace-nowrap shrink-0 tabular-nums px-1">
+              {librarySubjects.length} subjects · {librarySubjects.reduce((acc, s) => acc + getResourcesForSubject(s, libBranch).resources.length, 0)} free links
+            </span>
+          </div>
+
+          {librarySubjects.length === 0 ? (
+            <div className="eh-surface rounded-2xl p-8 text-center text-sm eh-muted">
+              No subjects match “{libSearch}” in {libBranch}. Try another branch tab or open All Links.
+            </div>
+          ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {librarySubjects.map((subj) => {
               const matched = getResourcesForSubject(subj, libBranch);
@@ -436,7 +496,9 @@ export const SubjectsTab: React.FC<{
                 <VelocityTiltCard key={`${libBranch}-${subj}`} className="p-5 space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-[11px] eh-muted">{libBranch} · Core Subject</p>
+                      <p className="text-[11px] eh-muted">
+                        {libBranch} · Core Subject · {matched.resources.length} free resources
+                      </p>
                       <h2 className="text-base font-semibold leading-snug">{subj}</h2>
                     </div>
                     <button
@@ -453,6 +515,10 @@ export const SubjectsTab: React.FC<{
                       {added ? 'Added' : 'Track'}
                     </button>
                   </div>
+
+                  <p className="text-[11px] eh-muted leading-relaxed">
+                    {matched.keyTopics.join(' · ')}
+                  </p>
 
                   <div className="divide-y eh-border rounded-xl eh-surface-2 overflow-hidden">
                     {matched.resources.map((res) => (
@@ -504,6 +570,7 @@ export const SubjectsTab: React.FC<{
               );
             })}
           </div>
+          )}
         </div>
       )}
     </div>

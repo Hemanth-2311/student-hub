@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Check, ExternalLink, Search } from 'lucide-react';
 import type { AutoTrackOptions } from '../lib/autoTrack';
 import { DAILY_AI_NEWS, type AiNewsCategory } from '../lib/data';
-import { safeExternalUrl } from '../lib/supabase';
+import { safeExternalUrl } from '../lib/safeUrl';
 import type { AppState } from '../types';
 import { LiquidHeartButton, TabPillGlide } from './Interactions';
 

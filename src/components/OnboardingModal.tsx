@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BRANCHES, YEAR_META } from '../lib/data';
 import type { BranchKey, YearKey } from '../types';
 import { MagneticButton } from './Interactions';
@@ -12,6 +12,14 @@ export const OnboardingModal: React.FC<{
   const [name, setName] = useState(initialName);
   const [year, setYear] = useState<YearKey>(initialYear);
   const [branch, setBranch] = useState<BranchKey>(initialBranch);
+
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, []);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();

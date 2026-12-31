@@ -28,11 +28,13 @@ import {
   WELLNESS_TIPS,
   YEAR_META,
 } from '../lib/data';
-import { safeExternalUrl } from '../lib/supabase';
+import { safeExternalUrl } from '../lib/safeUrl';
 import type { AppState, ResumeData } from '../types';
 import { AiNewsTool } from './AiNewsTool';
 import { CalculatorsTool } from './CalculatorsTool';
 import { CoursesCertsTool } from './CoursesCertsTool';
+import { DsaSheetTool } from './DsaSheetTool';
+import { FlashcardsTool } from './FlashcardsTool';
 import { GovtExamsTool } from './GovtExamsTool';
 import { MagneticButton, ProgressActionButton, TabPillGlide } from './Interactions';
 import { SkillAdviserTool } from './SkillAdviserTool';
@@ -43,6 +45,8 @@ export type StoryId =
   | 'ainews'
   | 'courses'
   | 'tests'
+  | 'dsa'
+  | 'cards'
   | 'adviser'
   | 'calculators'
   | 'templates'
@@ -75,6 +79,8 @@ const TITLES: Record<StoryId, string> = {
   ainews: 'Daily AI News',
   courses: 'Free Courses & Certifications',
   tests: 'Test Arena',
+  dsa: 'DSA Practice Sheet',
+  cards: 'Revision Flashcards',
   adviser: 'Role & Company Skill Adviser',
   calculators: 'CGPA, SGPA & Attendance',
   templates: 'Free Templates & Scripts',
@@ -117,11 +123,16 @@ export const StoryModal: React.FC<Props> = ({
   onToast,
 }) => {
   useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
   }, [onClose]);
 
   return (
@@ -167,6 +178,20 @@ export const StoryModal: React.FC<Props> = ({
             <TestArenaTool
               state={state}
               initialQuizId={initialQuizId}
+              onUpdate={onUpdate}
+              onLogActivity={onLogActivity}
+            />
+          )}
+          {story === 'dsa' && (
+            <DsaSheetTool
+              state={state}
+              onUpdate={onUpdate}
+              onLogActivity={onLogActivity}
+            />
+          )}
+          {story === 'cards' && (
+            <FlashcardsTool
+              state={state}
               onUpdate={onUpdate}
               onLogActivity={onLogActivity}
             />
@@ -651,7 +676,9 @@ const ResumeBody: React.FC<{
   );
 };
 
-/* ---------- Resources (linked, never hosted) ---------- */
+/* ---------- Resources (complete subject-specific directory, never hosted) ---------- */
+const RESOURCE_TYPES = ['All', 'Textbook', 'Notes', 'Video', 'Course', 'Interactive', 'Lab', 'PYQ', 'Roadmap'] as const;
+
 const ResourcesBody: React.FC<{
   branch: AppState['branch'];
   onLogActivity: Props['onLogActivity'];
@@ -659,12 +686,14 @@ const ResourcesBody: React.FC<{
 }> = ({ branch, onLogActivity, onOpenCourses }) => {
   const subjects = ['All', ...Array.from(new Set(RESOURCE_LINKS.map((r) => r.subject)))];
   const [sub, setSub] = useState('All');
+  const [resType, setResType] = useState<string>('All');
   const [onlyMine, setOnlyMine] = useState(false);
   const [search, setSearch] = useState('');
   const q = search.trim().toLowerCase();
 
   const rows = RESOURCE_LINKS.filter((r) => {
     if (sub !== 'All' && r.subject !== sub) return false;
+    if (resType !== 'All' && r.type !== resType) return false;
     if (onlyMine && !r.branches.includes(branch) && !r.branches.includes('All')) return false;
     if (q && !`${r.title} ${r.source} ${r.type} ${r.subject} ${r.keywords.join(' ')}`.toLowerCase().includes(q)) return false;
     return true;
@@ -673,8 +702,8 @@ const ResourcesBody: React.FC<{
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <p className="text-xs eh-muted">
-          {RESOURCE_LINKS.length} verified free portals — NPTEL, SWAYAM, MIT OCW, Virtual Labs, NDLI, GATE &amp; more.
+        <p className="text-xs eh-muted tabular-nums">
+          {rows.length} of {RESOURCE_LINKS.length} verified free links across {subjects.length - 1} engineering subjects.
         </p>
         <button
           type="button"
@@ -685,13 +714,25 @@ const ResourcesBody: React.FC<{
         </button>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-[1fr_190px_auto] gap-2">
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search subject, topic, NPTEL, SQL, GATE…"
-          className="flex-1 min-h-[40px] rounded-xl eh-surface-2 px-3 text-sm outline-none focus:border-[var(--eh-accent)]"
+          placeholder="Search OS, Compiler, Thermo, VLSI, SQL…"
+          className="w-full min-h-[40px] rounded-xl eh-surface-2 px-3 text-sm outline-none focus:border-[var(--eh-accent)]"
         />
+        <select
+          value={sub}
+          onChange={(e) => setSub(e.target.value)}
+          aria-label="Filter by subject"
+          className="w-full min-h-[40px] rounded-xl eh-surface-2 px-3 text-xs outline-none"
+        >
+          {subjects.map((s) => (
+            <option key={s} value={s}>
+              {s === 'All' ? 'All Subjects' : s}
+            </option>
+          ))}
+        </select>
         <button
           type="button"
           onClick={() => setOnlyMine((v) => !v)}
@@ -704,23 +745,23 @@ const ResourcesBody: React.FC<{
       </div>
 
       <div className="flex gap-2 overflow-x-auto eh-no-scrollbar pb-1">
-        {subjects.map((s) => (
+        {RESOURCE_TYPES.map((t) => (
           <button
-            key={s}
+            key={t}
             type="button"
-            onClick={() => setSub(s)}
+            onClick={() => setResType(t)}
             className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
-              sub === s ? 'eh-accent-bg' : 'eh-surface-2 eh-muted'
+              resType === t ? 'eh-accent-bg' : 'eh-surface-2 eh-muted'
             }`}
           >
-            {s}
+            {t}
           </button>
         ))}
       </div>
 
       {rows.length === 0 ? (
         <div className="p-6 rounded-2xl eh-surface-2 text-center text-sm eh-muted">
-          No study resources match this search.
+          No study resources match these filters. Try clearing your search or switching to All Subjects.
         </div>
       ) : (
         <div className="space-y-2.5">
@@ -735,7 +776,7 @@ const ResourcesBody: React.FC<{
                   {
                     category: 'study',
                     label: `Opened resource: ${r.title}`,
-                    detail: `${r.source} · ${r.type}`,
+                    detail: `${r.subject} · ${r.type}`,
                   },
                   { silent: true }
                 )
@@ -745,7 +786,7 @@ const ResourcesBody: React.FC<{
               <div className="min-w-0">
                 <p className="text-sm font-medium truncate">{r.title}</p>
                 <p className="text-xs eh-muted mt-0.5">
-                  {r.source} · {r.type} · {r.subject}
+                  {r.subject} · {r.source} · {r.type}
                 </p>
               </div>
               <ExternalLink size={16} className="eh-muted shrink-0" />

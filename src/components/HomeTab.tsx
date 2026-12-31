@@ -6,12 +6,14 @@ import {
   Calendar,
   Check,
   ClipboardList,
+  Code2,
   Compass,
   FileText,
   Flame,
   FolderGit2,
   HeartPulse,
   Landmark,
+  Layers,
   MessageSquare,
   Newspaper,
   Plus,
@@ -29,24 +31,31 @@ import { AutoTrackerCard } from './AutoTrackerCard';
 import { VelocityTiltCard } from './Interactions';
 import type { StoryId } from './StoryModal';
 
-const STORIES: { id: StoryId; label: string; icon: React.ComponentType<{ size?: number; className?: string }> }[] = [
-  { id: 'ainews', label: 'AI News', icon: Newspaper },
-  { id: 'courses', label: 'Certs', icon: Award },
-  { id: 'tests', label: 'Tests', icon: Trophy },
-  { id: 'adviser', label: 'Adviser', icon: Target },
-  { id: 'resources', label: 'Study', icon: BookOpen },
-  { id: 'calculators', label: 'Calcs', icon: Calculator },
-  { id: 'templates', label: 'Docs', icon: ClipboardList },
-  { id: 'govt', label: 'Govt', icon: Landmark },
-  { id: 'timer', label: 'Focus', icon: Timer },
-  { id: 'interviews', label: 'Mocks', icon: MessageSquare },
-  { id: 'resume', label: 'Resume', icon: FileText },
-  { id: 'events', label: 'Drives', icon: Calendar },
-  { id: 'roadmaps', label: 'Maps', icon: Compass },
-  { id: 'projects', label: 'Projects', icon: FolderGit2 },
-  { id: 'wellness', label: 'Calm', icon: HeartPulse },
-  { id: 'toolkit', label: 'Toolkit', icon: Wrench },
-  { id: 'share', label: 'Share', icon: Share2 },
+const STORIES: {
+  id: StoryId;
+  label: string;
+  keywords: string;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
+}[] = [
+  { id: 'ainews', label: 'AI News', keywords: 'ai news llm models agents updates', icon: Newspaper },
+  { id: 'dsa', label: 'DSA', keywords: 'dsa coding leetcode arrays dp trees graphs sql', icon: Code2 },
+  { id: 'cards', label: 'Cards', keywords: 'flashcards revision formulas memory recall', icon: Layers },
+  { id: 'courses', label: 'Certs', keywords: 'free courses certifications badges nptel cs50', icon: Award },
+  { id: 'tests', label: 'Tests', keywords: 'mock test quiz aptitude reasoning gate tcs', icon: Trophy },
+  { id: 'adviser', label: 'Adviser', keywords: 'role company skillset adviser amazon zoho tcs', icon: Target },
+  { id: 'resources', label: 'Study', keywords: 'study resources textbooks notes labs pyq ostep', icon: BookOpen },
+  { id: 'calculators', label: 'Calcs', keywords: 'cgpa sgpa attendance percentage calculator', icon: Calculator },
+  { id: 'templates', label: 'Docs', keywords: 'templates cold email referral leave letter', icon: ClipboardList },
+  { id: 'govt', label: 'Govt', keywords: 'govt gate isro drdo barc digilocker nsp ssc rrb', icon: Landmark },
+  { id: 'timer', label: 'Focus', keywords: 'pomodoro focus timer deep work 25 min', icon: Timer },
+  { id: 'interviews', label: 'Mocks', keywords: 'mock interview questions hr star sql oop', icon: MessageSquare },
+  { id: 'resume', label: 'Resume', keywords: 'resume builder pdf cv ats template', icon: FileText },
+  { id: 'events', label: 'Drives', keywords: 'hackathons scholarships placement calendar sih', icon: Calendar },
+  { id: 'roadmaps', label: 'Maps', keywords: 'roadmap 12 week plan sde data embedded gate', icon: Compass },
+  { id: 'projects', label: 'Projects', keywords: 'projects github linkedin portfolio checklist', icon: FolderGit2 },
+  { id: 'wellness', label: 'Calm', keywords: 'stress wellness sleep tips exam', icon: HeartPulse },
+  { id: 'toolkit', label: 'Toolkit', keywords: 'ats scanner keyword match earn investing', icon: Wrench },
+  { id: 'share', label: 'Share', keywords: 'share link study rooms friends', icon: Share2 },
 ];
 
 export const HomeTab: React.FC<{
@@ -68,6 +77,11 @@ export const HomeTab: React.FC<{
 
   const q = query.trim().toLowerCase();
   const filteredTasks = state.tasks.filter((t) => !q || t.title.toLowerCase().includes(q));
+  const matchedTools = q
+    ? STORIES.filter(
+        (s) => s.label.toLowerCase().includes(q) || s.keywords.includes(q)
+      )
+    : [];
 
   const last7 = Array.from({ length: 7 }, (_, i) => {
     const d = new Date();
@@ -132,6 +146,35 @@ export const HomeTab: React.FC<{
         })}
       </section>
 
+      {/* Instant Quick-Tool Launcher when user searches */}
+      {q && (
+        <section aria-label="Search results" className="eh-surface rounded-2xl p-4 space-y-2.5">
+          <p className="text-xs eh-muted">
+            {matchedTools.length > 0
+              ? `Matching tools for “${query.trim()}”`
+              : `No quick tools match “${query.trim()}” — showing matching tasks below`}
+          </p>
+          {matchedTools.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {matchedTools.map((tool) => {
+                const Icon = tool.icon;
+                return (
+                  <button
+                    key={tool.id}
+                    type="button"
+                    onClick={() => onOpenStory(tool.id)}
+                    className="min-h-[38px] px-3.5 rounded-xl eh-surface-2 border eh-border hover:border-[var(--eh-accent)] text-xs font-medium inline-flex items-center gap-2 cursor-pointer"
+                  >
+                    <Icon size={14} className="eh-accent-text" />
+                    {tool.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
       {/* Greeting + Year Plan Focus */}
       <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div className="space-y-1">
@@ -171,9 +214,11 @@ export const HomeTab: React.FC<{
                 {readiness.score}
                 <span className="text-base eh-muted font-normal"> / 100</span>
               </p>
-              <p className="text-xs eh-muted mt-1">
+              <p className="text-xs eh-muted mt-1 tabular-nums">
                 {state.subjects.reduce((a, s) => a + s.checklist.filter((c) => c.done).length, 0)} checks ·{' '}
-                {state.testHistory.length} tests · {state.jobs.filter((j) => j.status !== 'Saved').length} applied
+                {state.testHistory.length} tests · {state.solvedDsaIds.length} DSA ·{' '}
+                {Object.values(state.flashcardStatus).filter((v) => v === 'known').length} cards ·{' '}
+                {state.jobs.filter((j) => j.status !== 'Saved').length} applied
               </p>
             </div>
             <button

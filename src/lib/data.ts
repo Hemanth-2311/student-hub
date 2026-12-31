@@ -1,4 +1,12 @@
 import type { AppState, BranchKey, YearKey } from '../types';
+export {
+  getResourcesForSubject,
+  RESOURCE_LINKS,
+  SUBJECT_RESOURCE_PACKS,
+  type ResourceItem,
+  type ResourceType,
+  type SubjectResourcePack,
+} from './subjectResources';
 
 export const IG_HANDLE = 'engineers_hub.in';
 export const IG_URL = 'https://instagram.com/engineers_hub.in';
@@ -499,6 +507,90 @@ export const TEST_CATALOG: QuizDefinition[] = [
       { q: 'Heat transfer without requiring any material medium is:', options: ['Conduction', 'Convection', 'Radiation', 'Diffusion'], answer: 2, explain: 'Thermal radiation travels via electromagnetic waves.' },
       { q: 'A 10Ω and 10Ω resistor in parallel have equivalent resistance:', options: ['20Ω', '10Ω', '5Ω', '2.5Ω'], answer: 2, explain: '(10 × 10) / (10 + 10) = 5Ω.' },
       { q: 'Which logic gate outputs HIGH only when its two inputs differ?', options: ['AND', 'OR', 'XOR', 'XNOR'], answer: 2, explain: 'Exclusive OR (XOR) outputs 1 for (0,1) and (1,0).' },
+    ],
+  },
+  {
+    id: 'apt-di',
+    title: 'Data Interpretation & Probability',
+    track: 'Aptitude & Reasoning',
+    durationMin: 7,
+    tag: 'DI & Prob',
+    questions: [
+      { q: 'Two fair dice are thrown. Probability that the sum is 7?', options: ['1/12', '1/6', '1/4', '5/36'], answer: 1, explain: '6 winning pairs out of 36 total outcomes: (1,6),(2,5),(3,4),(4,3),(5,2),(6,1) = 6/36 = 1/6.' },
+      { q: 'If placement offers rose from 80 to 100, what is the percentage increase?', options: ['20%', '22%', '25%', '28%'], answer: 2, explain: 'Increase = 20. Percentage increase = (20 / 80) × 100 = 25%.' },
+      { q: 'A bag has 3 red and 5 blue balls. Probability of drawing 1 red ball?', options: ['3/5', '3/8', '5/8', '1/3'], answer: 1, explain: 'Favorable = 3, total balls = 8 → probability = 3/8.' },
+      { q: 'In how many ways can 4 students sit in a row of 4 chairs?', options: ['12', '16', '24', '32'], answer: 2, explain: '4! = 4 × 3 × 2 × 1 = 24 arrangements.' },
+      { q: 'Average of 5 test scores is 72. If a 6th score of 90 is added, new average?', options: ['74', '75', '76', '78'], answer: 1, explain: 'Total = 5 × 72 + 90 = 450. New average = 450 / 6 = 75.' },
+    ],
+  },
+  {
+    id: 'apt-verbal',
+    title: 'Verbal Ability & Reading Comp',
+    track: 'Aptitude & Reasoning',
+    durationMin: 6,
+    tag: 'Verbal',
+    questions: [
+      { q: 'Choose the antonym for "METICULOUS":', options: ['Careful', 'Thorough', 'Careless', 'Precise'], answer: 2, explain: 'Meticulous means extremely careful; its opposite is careless.' },
+      { q: 'Spot the correct sentence:', options: ['Each of the interns have a badge.', 'Each of the interns has a badge.', 'Each interns has a badge.', 'Each of intern have badge.'], answer: 1, explain: '"Each" is singular and requires the singular verb "has".' },
+      { q: 'Fill in the blank: The deployment failed ___ a missing env variable.', options: ['due to', 'despite of', 'although', 'unless'], answer: 0, explain: '"Due to" correctly introduces a noun-phrase cause.' },
+      { q: 'One-word substitution: "A software design that works without errors under load":', options: ['Fragile', 'Robust', 'Obsolete', 'Ambiguous'], answer: 1, explain: 'Robust describes systems resilient to stress and edge cases.' },
+      { q: 'Pick the sentence in active voice:', options: ['The PR was merged by Priya.', 'The bug was fixed quickly.', 'Priya merged the PR.', 'Tests were run overnight.'], answer: 2, explain: 'Subject (Priya) directly performs the action (merged).' },
+    ],
+  },
+  {
+    id: 'skill-git-cloud',
+    title: 'Git, Linux & Cloud Basics',
+    track: 'Skill-wise',
+    durationMin: 6,
+    tag: 'DevOps',
+    questions: [
+      { q: 'Which Git command downloads remote commits WITHOUT merging them?', options: ['git pull', 'git fetch', 'git push', 'git rebase'], answer: 1, explain: 'git fetch updates remote-tracking refs safely without modifying your working branch.' },
+      { q: 'Linux command to list all files including hidden dotfiles with permissions?', options: ['ls -la', 'cd -a', 'mkdir -l', 'pwd -all'], answer: 0, explain: '-l gives long permissions format and -a reveals dotfiles.' },
+      { q: 'Which cloud model lets you deploy code without managing OS patches?', options: ['IaaS', 'PaaS', 'On-Prem', 'Bare Metal'], answer: 1, explain: 'Platform as a Service (PaaS) abstracts OS/runtime management.' },
+      { q: 'In Docker, what is the read-only blueprint used to create containers?', options: ['Volume', 'Image', 'Bridge', 'Compose'], answer: 1, explain: 'Containers are running instances launched from a Docker image.' },
+      { q: 'Which HTTP status code indicates a resource was permanently moved?', options: ['200', '301', '403', '503'], answer: 1, explain: '301 Moved Permanently tells clients and search engines to use the new URL.' },
+    ],
+  },
+  {
+    id: 'skill-sysdesign',
+    title: 'System Design Fundamentals',
+    track: 'Skill-wise',
+    durationMin: 7,
+    tag: 'System Design',
+    questions: [
+      { q: 'Main job of a Load Balancer in a web architecture?', options: ['Compile TS code', 'Distribute incoming traffic across servers', 'Compress images only', 'Encrypt passwords'], answer: 1, explain: 'Load balancers prevent single-server overload and improve availability.' },
+      { q: 'In CAP theorem, when a network partition happens, a system must pick between:', options: ['CPU and RAM', 'Consistency and Availability', 'SQL and HTML', 'Cache and CDN'], answer: 1, explain: 'Under partition (P), you trade off strong Consistency (C) vs Availability (A).' },
+      { q: 'Horizontal scaling means:', options: ['Buying a bigger CPU on 1 box', 'Adding more server instances behind a balancer', 'Deleting logs', 'Minifying CSS'], answer: 1, explain: 'Horizontal scale-out adds nodes; vertical scale-up upgrades one machine.' },
+      { q: 'Why place a Message Queue (e.g. Kafka/RabbitMQ) between services?', options: ['Add blocking wait time', 'Decouple producers/consumers for async work', 'Replace HTTPS', 'Store static fonts'], answer: 1, explain: 'Queues absorb traffic spikes and enable retryable background processing.' },
+      { q: 'Best cache eviction policy when recent items are most likely reused?', options: ['Random', 'FIFO always', 'LRU (Least Recently Used)', 'Largest first'], answer: 2, explain: 'LRU evicts the item untouched for the longest period.' },
+    ],
+  },
+  {
+    id: 'drive-gate-ga',
+    title: 'GATE General Aptitude Mock',
+    track: 'Drive Mocks',
+    durationMin: 8,
+    tag: 'GATE GA',
+    questions: [
+      { q: 'If log10(2) ≈ 0.301, what is log10(8)?', options: ['0.602', '0.903', '1.204', '2.408'], answer: 1, explain: 'log10(8) = log10(2³) = 3 × 0.301 = 0.903.' },
+      { q: 'A clock shows 3:00. What is the angle between hour and minute hands?', options: ['60°', '75°', '90°', '120°'], answer: 2, explain: 'At 3:00 the hands are 3 hour marks apart: 3 × 30° = 90°.' },
+      { q: 'Two pipes fill a tank in 6h and 3h. Together they fill it in:', options: ['1.5 h', '2 h', '2.5 h', '4.5 h'], answer: 1, explain: 'Combined rate = 1/6 + 1/3 = 1/2 tank/hour → 2 hours.' },
+      { q: 'Next term in series: A1, C4, E9, G16, ?', options: ['H20', 'I25', 'J25', 'I36'], answer: 1, explain: 'Letters skip +2 (I) and numbers are squares (5² = 25).' },
+      { q: 'If x + 1/x = 4, what is x² + 1/x²?', options: ['12', '14', '16', '18'], answer: 1, explain: '(x + 1/x)² = x² + 1/x² + 2 = 16 → x² + 1/x² = 14.' },
+    ],
+  },
+  {
+    id: 'drive-startup',
+    title: 'Startup / No-Interview Assessment Mock',
+    track: 'Drive Mocks',
+    durationMin: 7,
+    tag: 'Startup OA',
+    questions: [
+      { q: 'Which GitHub hygiene detail helps recruiters trust your take-home assignment?', options: ['Zip file with no notes', 'Clear README with setup steps, demo & tests', 'One commit named "final"', 'Hardcoded API key'], answer: 1, explain: 'A crisp README and clean commits immediately demonstrate engineering maturity.' },
+      { q: 'Best place to keep a secret API key in a Vite/Express project?', options: ['src/App.tsx', 'README.md', 'Server-side environment variable (.env)', 'Public JSON'], answer: 2, explain: 'Never bundle private secrets into browser JS; keep them server-side.' },
+      { q: 'When an API returns 429 Too Many Requests, your client should:', options: ['Loop faster', 'Back off and retry with delay', 'Drop HTTPS', 'Delete localStorage'], answer: 1, explain: 'Exponential backoff respects rate limits and prevents self-DoS.' },
+      { q: 'Which CSS unit scales relative to the root html font size?', options: ['px', 'rem', 'cm', 'vw'], answer: 1, explain: 'rem (root em) scales predictably with user accessibility font settings.' },
+      { q: 'What does JSON.stringify() throw on when given a circular object reference?', options: ['SyntaxError', 'TypeError', 'RangeError', 'Nothing'], answer: 1, explain: 'JSON cannot serialize cyclic references and throws a TypeError.' },
     ],
   },
 ];
@@ -1444,120 +1536,19 @@ export const INTERVIEW_BANK = [
   { id: 'i8', company: 'Microsoft / SaaS', topic: 'DBMS', q: 'ACID properties and why indexing speeds up reads but slows writes.', quizId: 'drive-product' },
   { id: 'i9', company: 'Core ECE/EEE', topic: 'Core', q: 'Difference between microcontroller and microprocessor; SPI vs I2C.', quizId: 'drive-core' },
   { id: 'i10', company: 'Core ME/CE', topic: 'Core', q: 'Explain stress-strain curve yield point and factor of safety.', quizId: 'skill-core' },
+  { id: 'i11', company: 'TCS / Infosys', topic: 'HR', q: 'Tell me about a time you solved a tough team conflict using the STAR method.', quizId: 'apt-verbal' },
+  { id: 'i12', company: 'TCS / Infosys', topic: 'CN', q: 'TCP vs UDP — give two real apps using each protocol.', quizId: 'skill-cs' },
+  { id: 'i13', company: 'Amazon / Product', topic: 'DSA', q: 'Design an LRU Cache with O(1) get and put operations.', quizId: 'drive-product' },
+  { id: 'i14', company: 'Amazon / Product', topic: 'DBMS', q: 'Clustered vs non-clustered index and when a composite index stops helping.', quizId: 'skill-cs' },
+  { id: 'i15', company: 'Microsoft / SaaS', topic: 'OS', q: 'Process vs Thread — what memory is shared and what stays private?', quizId: 'skill-cs' },
+  { id: 'i16', company: 'Microsoft / SaaS', topic: 'System Design', q: 'How would you scale a URL shortener for 10M daily reads?', quizId: 'skill-sysdesign' },
+  { id: 'i17', company: 'Startup / Remote', topic: 'Git & API', q: 'Walk through your Git PR workflow and how you secure REST endpoints.', quizId: 'skill-git-cloud' },
+  { id: 'i18', company: 'Startup / Remote', topic: 'HR', q: 'Why do you want to join our team, and what can you ship in week 1?', quizId: 'drive-startup' },
+  { id: 'i19', company: 'Core ECE/EEE', topic: 'Core', q: 'Explain Setup vs Hold time violations and Star vs Delta 3-phase formulas.', quizId: 'drive-core' },
+  { id: 'i20', company: 'Core ME/CE', topic: 'Core', q: 'State Bernoulli’s assumptions and the 1st/2nd Laws of Thermodynamics.', quizId: 'skill-core' },
 ];
 
-export type ResourceType = 'Video' | 'Notes' | 'Interactive' | 'Lab' | 'PYQ' | 'Roadmap' | 'Course';
-
-export interface ResourceItem {
-  subject: string;
-  title: string;
-  source: string;
-  type: ResourceType;
-  branches: (BranchKey | 'All')[];
-  keywords: string[];
-  url: string;
-}
-
-export const RESOURCE_LINKS: ResourceItem[] = [
-  /* --- DSA & Coding --- */
-  { subject: 'DSA & Coding', title: 'NPTEL Design & Analysis of Algorithms', source: 'NPTEL', type: 'Video', branches: ['CSE', 'IT', 'AI/ML'], keywords: ['dsa', 'data structures', 'algorithm', 'algorithms', 'complexity'], url: 'https://nptel.ac.in/' },
-  { subject: 'DSA & Coding', title: 'CP-Algorithms Handbook', source: 'CP-Algorithms', type: 'Notes', branches: ['CSE', 'IT', 'AI/ML'], keywords: ['dsa', 'data structures', 'algorithm', 'graphs', 'dp', 'trees'], url: 'https://cp-algorithms.com/' },
-  { subject: 'DSA & Coding', title: 'LearnCpp Modern C++ Tutorial', source: 'LearnCPP', type: 'Notes', branches: ['CSE', 'IT', 'ECE', 'EEE', 'ME'], keywords: ['c++', 'cpp', 'oops', 'oop', 'programming', 'c'], url: 'https://www.learncpp.com/' },
-  { subject: 'DSA & Coding', title: 'Harvard CS50x OpenCourseWare', source: 'Harvard CS50', type: 'Course', branches: ['All'], keywords: ['programming', 'c', 'python', 'sql', 'dsa', 'software'], url: 'https://cs50.harvard.edu/x/' },
-  { subject: 'DSA & Coding', title: 'MIT OCW 6.006 Intro to Algorithms', source: 'MIT OCW', type: 'Video', branches: ['CSE', 'IT', 'AI/ML'], keywords: ['dsa', 'algorithms', 'data structures', 'discrete'], url: 'https://ocw.mit.edu/' },
-
-  /* --- Core CS (OS, DBMS, CN, OOPs, SE, Compiler) --- */
-  { subject: 'Core CS', title: 'NPTEL Operating Systems Lectures', source: 'NPTEL', type: 'Video', branches: ['CSE', 'IT'], keywords: ['operating', 'os', 'deadlock', 'process', 'scheduling', 'memory'], url: 'https://onlinecourses.nptel.ac.in/' },
-  { subject: 'Core CS', title: 'SQLBolt Interactive SQL Lessons', source: 'SQLBolt', type: 'Interactive', branches: ['CSE', 'IT', 'AI/ML'], keywords: ['dbms', 'sql', 'database', 'normalization', 'query'], url: 'https://sqlbolt.com/' },
-  { subject: 'Core CS', title: 'Neso Academy CS & Core Lectures', source: 'Neso Academy', type: 'Video', branches: ['CSE', 'IT', 'ECE', 'EEE'], keywords: ['os', 'operating', 'dbms', 'networks', 'cn', 'compiler', 'digital', 'signals', 'theory'], url: 'https://www.nesoacademy.org/' },
-  { subject: 'Core CS', title: 'GATE Overflow CS Archive & PYQs', source: 'GATE Overflow', type: 'PYQ', branches: ['CSE', 'IT', 'AI/ML'], keywords: ['os', 'dbms', 'cn', 'networks', 'compiler', 'discrete', 'dsa', 'gate', 'software'], url: 'https://www.gatecse.in/' },
-  { subject: 'Core CS', title: 'SWAYAM Software Engg & Cloud', source: 'SWAYAM', type: 'Notes', branches: ['CSE', 'IT'], keywords: ['software', 'cloud', 'information security', 'se', 'compiler'], url: 'https://swayam.gov.in/' },
-
-  /* --- Web & Full-Stack --- */
-  { subject: 'Web & Cloud', title: 'freeCodeCamp Full-Stack Curriculum', source: 'freeCodeCamp', type: 'Course', branches: ['CSE', 'IT', 'Other'], keywords: ['web', 'html', 'css', 'javascript', 'react', 'node', 'backend', 'api'], url: 'https://www.freecodecamp.org/' },
-  { subject: 'Web & Cloud', title: 'The Odin Project Full-Stack Path', source: 'The Odin Project', type: 'Interactive', branches: ['CSE', 'IT'], keywords: ['web', 'javascript', 'react', 'node', 'git', 'html'], url: 'https://www.theodinproject.com/' },
-  { subject: 'Web & Cloud', title: 'Full Stack Open (React/TS/Node)', source: 'Univ. of Helsinki', type: 'Course', branches: ['CSE', 'IT'], keywords: ['web', 'react', 'typescript', 'node', 'mongodb', 'cloud'], url: 'https://fullstackopen.com/' },
-  { subject: 'Web & Cloud', title: 'Roadmap.sh Developer Roadmaps', source: 'Roadmap.sh', type: 'Roadmap', branches: ['CSE', 'IT', 'AI/ML'], keywords: ['web', 'cloud', 'backend', 'frontend', 'devops', 'security', 'roadmap'], url: 'https://roadmap.sh/' },
-  { subject: 'Web & Cloud', title: 'Microsoft Learn Azure & Dev Paths', source: 'Microsoft Learn', type: 'Interactive', branches: ['CSE', 'IT', 'AI/ML'], keywords: ['cloud', 'azure', 'devops', 'security', 'web'], url: 'https://learn.microsoft.com/' },
-
-  /* --- AI / ML & Data --- */
-  { subject: 'AI / ML & Data', title: 'Kaggle Learn Bite-Sized Courses', source: 'Kaggle', type: 'Interactive', branches: ['AI/ML', 'CSE', 'IT'], keywords: ['python', 'pandas', 'machine learning', 'ml', 'deep learning', 'data', 'sql'], url: 'https://www.kaggle.com/learn' },
-  { subject: 'AI / ML & Data', title: 'Hugging Face NLP, LLMs & Agents', source: 'Hugging Face', type: 'Course', branches: ['AI/ML', 'CSE', 'IT'], keywords: ['nlp', 'llm', 'ai', 'deep learning', 'transformers', 'agents', 'machine learning'], url: 'https://huggingface.co/learn' },
-  { subject: 'AI / ML & Data', title: 'DeepLearning.AI Short Courses', source: 'DeepLearning.AI', type: 'Course', branches: ['AI/ML', 'CSE', 'IT'], keywords: ['ai', 'ml', 'machine learning', 'rag', 'llm', 'deep learning', 'nlp'], url: 'https://www.deeplearning.ai/' },
-  { subject: 'AI / ML & Data', title: 'MIT OCW Linear Algebra & ML', source: 'MIT OCW', type: 'Video', branches: ['AI/ML', 'CSE', 'Other'], keywords: ['linear algebra', 'probability', 'statistics', 'machine learning', 'maths'], url: 'https://ocw.mit.edu/' },
-
-  /* --- ECE / Embedded --- */
-  { subject: 'ECE Core', title: 'All About Circuits Textbook & Guides', source: 'All About Circuits', type: 'Notes', branches: ['ECE', 'EEE'], keywords: ['analog', 'circuit', 'circuits', 'digital', 'electronics', 'vlsi', 'semiconductor'], url: 'https://www.allaboutcircuits.com/' },
-  { subject: 'ECE Core', title: 'NPTEL Digital, Signals & VLSI', source: 'NPTEL', type: 'Video', branches: ['ECE', 'EEE'], keywords: ['digital', 'signals', 'systems', 'vlsi', 'communication', 'microprocessor', 'analog'], url: 'https://nptel.ac.in/' },
-  { subject: 'ECE Core', title: 'Virtual Labs India — ECE & Embedded', source: 'Govt of India', type: 'Lab', branches: ['ECE', 'EEE'], keywords: ['digital', 'microprocessor', 'analog', 'signals', 'embedded', 'vlsi', 'lab', 'communication'], url: 'https://www.vlab.co.in/' },
-  { subject: 'ECE Core', title: 'MathWorks Signal Processing Onramp', source: 'MathWorks', type: 'Interactive', branches: ['ECE', 'EEE', 'AI/ML'], keywords: ['signals', 'systems', 'dsp', 'matlab', 'communication'], url: 'https://matlabacademy.mathworks.com/' },
-
-  /* --- EEE / Power & Control --- */
-  { subject: 'EEE Core', title: 'NPTEL Machines, Power & Control', source: 'NPTEL', type: 'Video', branches: ['EEE', 'ECE'], keywords: ['electrical', 'machines', 'power', 'systems', 'control', 'circuit', 'measurements', 'electronics'], url: 'https://nptel.ac.in/' },
-  { subject: 'EEE Core', title: 'Virtual Labs India — Electrical Labs', source: 'Govt of India', type: 'Lab', branches: ['EEE'], keywords: ['electrical', 'machines', 'power', 'control', 'circuit', 'measurements', 'lab'], url: 'https://www.vlab.co.in/' },
-  { subject: 'EEE Core', title: 'MathWorks Control & Simulink Onramp', source: 'MathWorks', type: 'Interactive', branches: ['EEE', 'ECE', 'ME'], keywords: ['control', 'systems', 'simulink', 'matlab', 'power'], url: 'https://matlabacademy.mathworks.com/' },
-  { subject: 'EEE Core', title: 'MIT OCW Circuits & Electronics', source: 'MIT OCW', type: 'Video', branches: ['EEE', 'ECE'], keywords: ['circuit', 'theory', 'electronics', 'power', 'measurements'], url: 'https://ocw.mit.edu/' },
-
-  /* --- ME / CAD & Thermo --- */
-  { subject: 'ME Core', title: 'NPTEL Thermodynamics, SOM & Fluids', source: 'NPTEL', type: 'Video', branches: ['ME', 'CE'], keywords: ['thermodynamics', 'thermo', 'strength', 'materials', 'som', 'fluid', 'mechanics', 'heat transfer', 'machine design'], url: 'https://nptel.ac.in/' },
-  { subject: 'ME Core', title: 'Virtual Labs India — Mechanical Labs', source: 'Govt of India', type: 'Lab', branches: ['ME'], keywords: ['thermodynamics', 'fluid', 'strength', 'manufacturing', 'machine', 'heat', 'lab'], url: 'https://www.vlab.co.in/' },
-  { subject: 'ME Core', title: 'Autodesk CAD / Fusion 360 Learning', source: 'Autodesk', type: 'Interactive', branches: ['ME', 'CE'], keywords: ['cad', 'cam', 'autocad', 'fusion', 'design', 'manufacturing'], url: 'https://www.autodesk.com/education/edu-software/overview' },
-  { subject: 'ME Core', title: 'MIT OCW Mechanical Engg Lectures', source: 'MIT OCW', type: 'Video', branches: ['ME'], keywords: ['thermodynamics', 'fluid', 'strength', 'heat', 'design', 'manufacturing'], url: 'https://ocw.mit.edu/' },
-
-  /* --- CE / Structural & Geo --- */
-  { subject: 'CE Core', title: 'NPTEL Structural, Geo & Concrete', source: 'NPTEL', type: 'Video', branches: ['CE'], keywords: ['structural', 'geotechnical', 'concrete', 'surveying', 'environmental', 'transportation', 'fluid'], url: 'https://nptel.ac.in/' },
-  { subject: 'CE Core', title: 'SWAYAM Civil Engg & Surveying Notes', source: 'SWAYAM', type: 'Notes', branches: ['CE'], keywords: ['structural', 'geotechnical', 'concrete', 'surveying', 'transportation', 'environmental'], url: 'https://swayam.gov.in/' },
-  { subject: 'CE Core', title: 'Virtual Labs India — Civil Engg Labs', source: 'Govt of India', type: 'Lab', branches: ['CE'], keywords: ['structural', 'geotechnical', 'concrete', 'surveying', 'fluid', 'environmental', 'lab'], url: 'https://www.vlab.co.in/' },
-
-  /* --- Maths, Physics & Foundations --- */
-  { subject: 'Maths & Science', title: 'Paul’s Online Math Notes', source: 'Lamar Univ.', type: 'Notes', branches: ['All'], keywords: ['math', 'maths', 'calculus', 'differential', 'algebra', 'linear', 'discrete', 'engineering mathematics'], url: 'https://tutorial.math.lamar.edu/' },
-  { subject: 'Maths & Science', title: 'Khan Academy India Maths & Science', source: 'Khan Academy', type: 'Interactive', branches: ['All'], keywords: ['math', 'maths', 'physics', 'probability', 'statistics', 'linear', 'calculus', 'core'], url: 'https://india.khanacademy.org/' },
-  { subject: 'Maths & Science', title: 'National Digital Library of India', source: 'NDLI (Govt)', type: 'PYQ', branches: ['All'], keywords: ['notes', 'textbook', 'pyq', 'physics', 'math', 'management', 'communication', 'lab'], url: 'https://ndl.education.gov.in/' },
-
-  /* --- Aptitude, GATE & Career --- */
-  { subject: 'Aptitude & GATE', title: 'GATE Official Papers & Answer Keys', source: 'GATE Official', type: 'PYQ', branches: ['All'], keywords: ['gate', 'pyq', 'aptitude', 'exam', 'psu'], url: 'https://gate2025.iitr.ac.in/' },
-  { subject: 'Aptitude & GATE', title: 'TCS iON Free Prep & Aptitude Hub', source: 'TCS iON', type: 'Course', branches: ['All'], keywords: ['aptitude', 'communication', 'nqt', 'reasoning', 'interview', 'project management'], url: 'https://learning.tcsionhub.in/' },
-  { subject: 'Aptitude & GATE', title: 'NPTEL Soft Skills & Communication', source: 'NPTEL', type: 'Video', branches: ['All'], keywords: ['communication', 'project management', 'soft skills', 'hr'], url: 'https://nptel.ac.in/' },
-];
-
-/** Match any subject title & branch to relevant free study resources and a related quiz. */
-export function getResourcesForSubject(
-  subjectName: string,
-  branch: BranchKey
-): { resources: ResourceItem[]; quizId: string } {
-  const lower = subjectName.toLowerCase();
-  const tokens = lower.split(/[^a-z0-9+]+/).filter((t) => t.length >= 2);
-
-  const scored = RESOURCE_LINKS.map((r) => {
-    let score = 0;
-    for (const kw of r.keywords) {
-      if (lower.includes(kw)) score += 4;
-      else if (tokens.some((t) => kw.startsWith(t) && t.length >= 3)) score += 2;
-    }
-    if (r.branches.includes(branch)) score += 2;
-    else if (r.branches.includes('All')) score += 1;
-    return { r, score };
-  })
-    .filter((x) => x.score >= 3)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 4)
-    .map((x) => x.r);
-
-  const fallback =
-    scored.length > 0
-      ? scored
-      : RESOURCE_LINKS.filter((r) => r.branches.includes(branch) || r.branches.includes('All')).slice(0, 3);
-
-  let quizId = 'skill-cs';
-  if (/dsa|algorithm|data structure|tree|graph/.test(lower)) quizId = 'skill-dsa';
-  else if (/web|react|javascript|html|node|typescript|security/.test(lower)) quizId = 'skill-web';
-  else if (/ai|ml|machine|deep|nlp|python|data|stat|probab|linear/.test(lower)) quizId = 'skill-python-ai';
-  else if (/digital|signal|micro|vlsi|circuit|machine|power|control|thermo|fluid|strength|struct|geo|concrete|cad|cam|heat|survey/.test(lower))
-    quizId = 'skill-core';
-  else if (/aptitude|math|discrete|communication|management/.test(lower)) quizId = 'apt-quant';
-
-  return { resources: fallback, quizId };
-}
+/* Subject-specific resources are maintained in ./subjectResources and re-exported above. */
 
 export const HACKATHONS = [
   { name: 'Smart India Hackathon (SIH)', window: 'Aug – Dec (Annual)', prize: '₹1,00,000 per winner', url: 'https://www.sih.gov.in/' },
@@ -1678,7 +1669,7 @@ export const ROADMAP_RESOURCES: Record<string, { quizId: string; links: { label:
   'GATE / PSU Backup (12 wks)': {
     quizId: 'apt-quant',
     links: [
-      { label: 'GATE Official PYQ Papers', source: 'PYQ', url: 'https://gate2025.iitr.ac.in/' },
+      { label: 'GATE 2027 Official Portal & Papers', source: 'PYQ', url: 'https://gate2027.iitm.ac.in/' },
       { label: 'GATE Overflow Solutions', source: 'CS Archive', url: 'https://www.gatecse.in/' },
       { label: 'NPTEL Core Engineering Courses', source: 'Video', url: 'https://nptel.ac.in/' },
       { label: 'National Digital Library (NDLI)', source: 'Textbooks', url: 'https://ndl.education.gov.in/' },
@@ -1689,12 +1680,14 @@ export const ROADMAP_RESOURCES: Record<string, { quizId: string; links: { label:
 export const INTERVIEW_RESOURCES: Record<string, { label: string; source: string; url: string }> = {
   HR: { label: 'TCS iON Career Edge (Communication & HR)', source: 'Free Cert', url: 'https://learning.tcsionhub.in/' },
   SQL: { label: 'SQLBolt Interactive Queries', source: 'Interactive', url: 'https://sqlbolt.com/' },
-  OOP: { label: 'LearnCpp Modern OOP Guide', source: 'Notes', url: 'https://www.learncpp.com/' },
+  OOP: { label: 'Refactoring.Guru OOP & Design Patterns', source: 'Notes', url: 'https://refactoring.guru/design-patterns' },
   DSA: { label: 'CP-Algorithms Reference', source: 'Notes', url: 'https://cp-algorithms.com/' },
-  OS: { label: 'Neso Academy Operating Systems', source: 'Video', url: 'https://www.nesoacademy.org/' },
-  CN: { label: 'Cisco NetAcad Networking Basics', source: 'Free Cert', url: 'https://www.netacad.com/' },
-  DBMS: { label: 'GATE Overflow DBMS Archive', source: 'PYQ', url: 'https://www.gatecse.in/' },
-  Core: { label: 'All About Circuits & NPTEL Core', source: 'Notes', url: 'https://www.allaboutcircuits.com/' },
+  OS: { label: 'OSTEP Operating Systems Book', source: 'Textbook', url: 'https://pages.cs.wisc.edu/~remzi/OSTEP/' },
+  CN: { label: "Beej's Guide to Network Programming", source: 'Textbook', url: 'https://beej.us/guide/bgnet/' },
+  DBMS: { label: 'CMU 15-445 Database Systems Notes', source: 'Course', url: 'https://15445.courses.cs.cmu.edu/' },
+  Core: { label: 'All About Circuits & Engineering ToolBox', source: 'Notes', url: 'https://www.allaboutcircuits.com/' },
+  'System Design': { label: 'System Design Primer (GitHub)', source: 'Roadmap', url: 'https://github.com/donnemartin/system-design-primer' },
+  'Git & API': { label: 'MDN HTTP & REST Guide', source: 'Notes', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP' },
 };
 
 export type CourseCategory =
@@ -1864,6 +1857,8 @@ export const createDefaultState = (): AppState => {
     testHistory: [],
     activityLog: [],
     autoTrackTasks: true,
+    solvedDsaIds: [],
+    flashcardStatus: {},
     resume: {
       fullName: '',
       email: '',
@@ -2090,7 +2085,7 @@ export const GOVT_PORTALS_AND_EXAMS: GovtResourceItem[] = [
   { id: 'gv-nsp', name: 'National Scholarship Portal (NSP)', category: 'IDs & Jobs', who: 'Central & state scholarships including AICTE Pragati, Saksham & merit.', window: 'Check annual window', url: 'https://scholarships.gov.in/' },
 
   /* --- Govt Exams & PSU Careers --- */
-  { id: 'gv-gate', name: 'GATE (IITs / IISc)', category: 'Govt Exams', who: 'M.Tech admissions (IITs/NITs) + PSU recruitment (ONGC, NTPC, IOCL, BHEL).', window: 'Usually Aug–Oct reg · Feb exam', url: 'https://gate2025.iitr.ac.in/' },
+  { id: 'gv-gate', name: 'GATE (IITs / IISc)', category: 'Govt Exams', who: 'M.Tech admissions (IITs/NITs) + PSU recruitment (ONGC, NTPC, IOCL, BHEL).', window: 'Usually Aug–Oct reg · Feb exam', url: 'https://gate2027.iitm.ac.in/' },
   { id: 'gv-isro', name: 'ISRO Scientist / Engineer Careers', category: 'Govt Exams', who: 'Direct recruitment & internships for CS, ECE, ME, EE & Civil engineers.', window: 'Notification-based', url: 'https://www.isro.gov.in/Careers.html' },
   { id: 'gv-drdo', name: 'DRDO RAC Recruitment', category: 'Govt Exams', who: 'Scientist B roles (often GATE-based) & defense R&D fellowships.', window: 'Notification-based', url: 'https://rac.gov.in/' },
   { id: 'gv-barc', name: 'BARC OCES / DGFS', category: 'Govt Exams', who: 'Scientific Officer entry via BARC online exam or GATE score.', window: 'Usually Jan–Feb reg', url: 'https://barcocesexam.in/' },

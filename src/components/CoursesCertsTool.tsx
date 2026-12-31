@@ -7,7 +7,7 @@ import {
   type CertType,
   type CourseCategory,
 } from '../lib/data';
-import { safeExternalUrl } from '../lib/supabase';
+import { safeExternalUrl } from '../lib/safeUrl';
 import { TabPillGlide } from './Interactions';
 
 export const CoursesCertsTool: React.FC<{

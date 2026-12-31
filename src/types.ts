@@ -104,18 +104,11 @@ export interface AppState {
   testHistory: TestAttempt[];
   activityLog: ActivityEvent[];
   autoTrackTasks: boolean;
+  solvedDsaIds: string[];
+  flashcardStatus: Record<string, 'known' | 'review'>;
   resume: ResumeData;
   seenDots: {
     offers: boolean;
     jobs: boolean;
-  };
-}
-
-export interface AuthSession {
-  access_token: string;
-  refresh_token: string;
-  user: {
-    id: string;
-    email: string;
   };
 }

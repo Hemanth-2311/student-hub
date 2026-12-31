@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import type { AutoTrackOptions } from '../lib/autoTrack';
 import { GOVT_PORTALS_AND_EXAMS } from '../lib/data';
-import { safeExternalUrl } from '../lib/supabase';
+import { safeExternalUrl } from '../lib/safeUrl';
 import { TabPillGlide } from './Interactions';
 
 export const GovtExamsTool: React.FC<{

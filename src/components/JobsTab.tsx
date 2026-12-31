@@ -11,7 +11,7 @@ import {
   type JobPortalItem,
   type OpportunityTrack,
 } from '../lib/data';
-import { safeExternalUrl } from '../lib/supabase';
+import { safeExternalUrl } from '../lib/safeUrl';
 import type { AppState, JobStatus } from '../types';
 import { LiquidHeartButton, ProgressActionButton, TabPillGlide, VelocityTiltCard } from './Interactions';
 

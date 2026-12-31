@@ -1,22 +1,21 @@
 # Deploy Engineers Hub to Netlify Drop (Free)
 
-1. **Configure Supabase (optional — works offline in local mode without it):**
-   - Create a free project at `https://supabase.com`.
-   - Open **SQL Editor**, paste the contents of `supabase_setup.sql`, and click **Run**.
-   - Under **Authentication -> Providers -> Email**, keep **Confirm email** turned ON.
-   - Under **Project Settings -> API**, copy your **Project URL** and **anon public** key (never use the `service_role` key).
-   - Paste both values into `SUPABASE_URL` and `SUPABASE_ANON_KEY` in `src/lib/supabase.ts`.
+Engineers Hub is a **100% free, local-device-only** static React + Vite app. There is no database, no login server, no API key, and no environment variable setup required.
 
-2. **Build the deploy folder:**
+1. **Install dependencies and build:**
    ```bash
    npm install
    npm run build
    ```
-   The deploy-ready folder is `dist/` — it automatically includes `dist/_headers` copied from `public/_headers`.
+   This creates the deploy-ready **`dist/`** folder. Vite automatically copies `public/_headers` (strict security headers & CSP) and `public/_redirects` (SPA route fallback) into `dist/`.
 
-3. **Upload via Netlify Drop:**
-   - Go to `https://app.netlify.com/drop` and drag the **`dist/`** folder into the browser.
-   - After it goes live, copy your `https://....netlify.app` URL.
-   - Back in Supabase **Authentication -> URL Configuration**, set **Site URL** and **Redirect URLs** to that Netlify URL.
+2. **Upload via Netlify Drop:**
+   - Open `https://app.netlify.com/drop` in your browser.
+   - Drag and drop the **`dist/`** folder (not the whole project folder) onto the page.
+   - Netlify publishes your site immediately over HTTPS at a free `https://....netlify.app` URL.
 
-No admin setup, payment gateway, or subscription keys are required—every feature is 100% free out of the box.
+3. **Optional — verify after deploy:**
+   - Open your live URL on mobile and desktop and check that tabs, study resources, DSA sheet, flashcards, mock tests, and JSON backup export/import all work smoothly.
+   - Every student's progress stays privately on their own device in browser `localStorage`, with one-tap **Export JSON / Import File / Copy JSON / Paste JSON** backup in the Profile tab.
+
+Zero login walls, zero subscriptions, zero environment secrets, and zero backend maintenance required.
